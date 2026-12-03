@@ -1,0 +1,80 @@
+{
+  "reviewed": "2026-12-02",
+  "scope": "Publisher declarations are evidence, not recovered copyright notices. No npm author metadata is converted into a copyright assertion. New missing license texts fail the generator until reviewed.",
+  "packages": [
+    {
+      "name": "@webaudiomodules/sdk",
+      "version": "0.0.12",
+      "license": "MIT",
+      "file": "wam-sdk-MIT.txt",
+      "sha256": "b45732e1b97f70704254b8658e71c886d2d573f435229937e5c7fbc21073f55c",
+      "basis": "publisher package.json SPDX license declaration; no root licence file supplied upstream or in npm package",
+      "source": "https://registry.npmjs.org/@webaudiomodules/sdk/0.0.12",
+      "packageMetadataSha256": "9da7ab44c483c9977a306bb315d476779e2e212d118909aa12a68176326ef0fa"
+    },
+    {
+      "name": "guid-typescript",
+      "version": "1.0.9",
+      "license": "ISC",
+      "file": "guid-typescript-ISC.txt",
+      "sha256": "e1e6f0ed2fa9880f20dd2e49385a0cccb0594cab45189d9ecf9e5e3e94d4d3ce",
+      "basis": "publisher package.json SPDX license declaration; no root licence file supplied upstream or in npm package",
+      "source": "https://registry.npmjs.org/guid-typescript/1.0.9",
+      "packageMetadataSha256": "ed86856ee95fe87eadd8552b6803a85b7fb4f6cce08603bf9c8385972b5badb6"
+    },
+    {
+      "name": "onnxruntime-common",
+      "version": "1.30.0",
+      "license": "MIT",
+      "file": "onnxruntime-MIT.txt",
+      "sha256": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c",
+      "basis": "MIT grant and Microsoft copyright preserved from installed version source headers; full MIT text verified against upstream license",
+      "source": "https://github.com/Microsoft/onnxruntime/blob/main/LICENSE",
+      "packageMetadataSha256": "4266741a80346e25820ccc494fbffb95e2f652b6dfb5585025be44df3b0d6722"
+    },
+    {
+      "name": "onnxruntime-common",
+      "version": "1.31.0-dev.20260911-2a43ec07e",
+      "license": "MIT",
+      "file": "onnxruntime-MIT.txt",
+      "sha256": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c",
+      "basis": "MIT grant and Microsoft copyright preserved from installed version source headers; full MIT text verified against upstream license",
+      "source": "https://github.com/Microsoft/onnxruntime/blob/main/LICENSE",
+      "packageMetadataSha256": "815c646c7462cb55bc57016cd69c1d9952bb1d2464a9892a09b6ed875a70dad2"
+    },
+    {
+      "name": "onnxruntime-node",
+      "version": "1.30.0",
+      "license": "MIT",
+      "file": "onnxruntime-MIT.txt",
+      "sha256": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c",
+      "basis": "MIT grant and Microsoft copyright preserved from installed version source headers; full MIT text verified against upstream license",
+      "source": "https://github.com/Microsoft/onnxruntime/blob/main/LICENSE",
+      "packageMetadataSha256": "0871cd56ac2b9c9dfc834c7eabba819e5d4f966f005388515abb3402b14e0874"
+    },
+    {
+      "name": "onnxruntime-web",
+      "version": "1.31.0-dev.20260914-8d85527a0",
+      "license": "MIT",
+      "file": "onnxruntime-MIT.txt",
+      "sha256": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c",
+      "basis": "MIT grant and Microsoft copyright preserved from installed version source headers; full MIT text verified against upstream license",
+      "source": "https://github.com/Microsoft/onnxruntime/blob/main/LICENSE",
+      "packageMetadataSha256": "ce2ce78732a15ddcaf52fe5f26c801a05ff149abda4e875dc2837d8a99e455b2"
+    }
+  ],
+  "wamRingBuffer": {
+    "source": "https://github.com/webaudiomodules/sdk/tree/d425ee7ec0479b2a2ee0940374242356997b8ba6/src",
+    "license": "MPL-2.0",
+    "files": {
+      "RingBuffer.js": "d83b563132cd32cc9a392a41254ff2c843f1e816747d7a25ee415a778fe55c2f",
+      "RingBuffer_LICENSE.txt": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5"
+    }
+  },
+  "lgpl": {
+    "source": "https://raw.githubusercontent.com/spdx/license-list-data/main/text/LGPL-3.0-only.txt",
+    "canonicalSource": "https://www.gnu.org/licenses/lgpl-3.0.html",
+    "file": "LGPL-3.0.txt",
+    "sha256": "996af0513df21f7496288951c41428a03c174e9e4a9d63665c57d670f845ccb1"
+  }
+}

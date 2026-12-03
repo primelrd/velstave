@@ -1,0 +1,26 @@
+name: Feature request
+description: An idea that would help you make music in Velstave
+labels: [enhancement]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: What are you trying to make or do?
+      description: The music or the task, in your own words.
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What gets in the way today?
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: How it could work. Sketches and examples are welcome.
+  - type: checkboxes
+    id: principles
+    attributes:
+      label: Velstave stays free and offline
+      options:
+        - label: This doesn't need an account, a subscription or sending my music anywhere (or I say below why it should be optional).

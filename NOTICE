@@ -1,0 +1,12 @@
+Velstave
+Copyright (C) 2026 Velstave contributors
+
+Velstave's original software is licensed under GNU GPL version 3 or, at your option,
+any later version. See LICENSE. It is provided without warranty.
+
+Third-party components retain their own licenses and copyright notices; see
+THIRD_PARTY_NOTICES.md and public/licenses/. The synthesized sound library is
+CC0-1.0 as described in public/library/library.json.
+
+This software license does not apply to music, lyrics, recordings or project
+content that you create. Third-party material you import keeps its own terms.

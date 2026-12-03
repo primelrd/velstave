@@ -1,0 +1,50 @@
+{
+ "note": "Party Bathroom as shipped in 1.1.0 to 1.3.5 (with the generated party bed), for the upgrade regression test",
+ "def": {
+  "name": "Party Bathroom",
+  "type": "effect",
+  "params": [
+   {
+    "id": "muffle",
+    "name": "Wall Muffle",
+    "min": 0,
+    "max": 1,
+    "default": 0.7,
+    "step": 0.01
+   },
+   {
+    "id": "thump",
+    "name": "Bass Thump",
+    "min": 0,
+    "max": 1,
+    "default": 0.6,
+    "step": 0.01
+   },
+   {
+    "id": "tile",
+    "name": "Tile Echo",
+    "min": 0,
+    "max": 1,
+    "default": 0.45,
+    "step": 0.01
+   },
+   {
+    "id": "bed",
+    "name": "Party Bed",
+    "min": 0,
+    "max": 1,
+    "default": 0.35,
+    "step": 0.01
+   },
+   {
+    "id": "mix",
+    "name": "Mix",
+    "min": 0,
+    "max": 1,
+    "default": 1,
+    "step": 0.01
+   }
+  ],
+  "code": "// RBJ biquad: coefficients for a low-pass ('lp'), high-pass ('hp') or\n// peaking ('pk', gain in dB) filter; run() is transposed direct form II.\nfunction coeffs(type, f, q, db) {\n  const w = (2 * Math.PI * Math.min(Math.max(f, 10), sampleRate * 0.45)) / sampleRate;\n  const cs = Math.cos(w), al = Math.sin(w) / (2 * q);\n  let b0, b1, b2, a0, a1, a2;\n  if (type === 'pk') {\n    const A = Math.pow(10, (db || 0) / 40);\n    b0 = 1 + al * A; b1 = -2 * cs; b2 = 1 - al * A; a0 = 1 + al / A; a1 = -2 * cs; a2 = 1 - al / A;\n  } else {\n    a0 = 1 + al; a1 = -2 * cs; a2 = 1 - al;\n    if (type === 'lp') { b0 = (1 - cs) / 2; b1 = 1 - cs; b2 = (1 - cs) / 2; }\n    else { b0 = (1 + cs) / 2; b1 = -(1 + cs); b2 = (1 + cs) / 2; }\n  }\n  return [b0 / a0, b1 / a0, b2 / a0, a1 / a0, a2 / a0];\n}\nfunction run(c, z, x) {\n  const y = c[0] * x + z[0];\n  z[0] = c[1] * x - c[3] * y + z[1];\n  z[1] = c[2] * x - c[4] * y;\n  return y;\n}\nconst filt = () => [[0, 0], [0, 0]]; // one filter memory per channel\nfunction follow(level) {\n  if (state.gHold === undefined) { state.gHold = 0; state.g = 0; }\n  if (level > 0.0005) state.gHold = sampleRate * 1.5;\n  else if (state.gHold > 0) state.gHold--;\n  const target = state.gHold > 0 ? 1 : 0;\n  state.g += (target - state.g) * (target > state.g ? 1 - Math.exp(-1 / (0.01 * sampleRate)) : 1 - Math.exp(-1 / (0.4 * sampleRate)));\n  return state.g < 1e-5 ? 0 : state.g;\n}\n// the music is on the other side of the door: walls eat the highs, the bass\n// still thumps through, and the small tiled room adds short bright echoes.\n// \"Party Bed\" adds a synthesized party (kick, offbeat bass, pad) behind it.\nif (!state.f) {\n  state.f = [filt(), filt(), filt()];\n  state.tile = [new Float32Array(4096), new Float32Array(4096)];\n  state.tw = 0;\n  state.t = 0; // party clock in samples\n}\nconst cutoff = 150 + 3200 * Math.pow(1 - params.muffle, 2);\nconst lp = coeffs('lp', cutoff, 0.8);\nconst boost = coeffs('pk', 70, 0.9, params.thump * 14);\n// party bed: 124 BPM four-on-the-floor\nconst beat = (60 / 124) * sampleRate;\nconst bassNotes = [41, 41, 44, 39];\nconst L = output[0], R = output[1];\nconst tw = state.tile;\nconst taps = [0.0031, 0.0053, 0.0079, 0.0113, 0.0149];\nfor (let i = 0; i < L.length; i++) {\n  const t = state.t++;\n  const inBeat = (t % beat) / sampleRate;\n  const beatNo = Math.floor(t / beat);\n  // kick: falling sine with a fast decay\n  const kick = Math.sin(2 * Math.PI * (45 * inBeat + 60 * (1 - Math.exp(-inBeat * 30)) / 30)) * Math.exp(-inBeat * 9);\n  // offbeat bass: a saw on the \"and\" of each beat\n  const off = ((t + beat / 2) % beat) / sampleRate;\n  const f = 440 * Math.pow(2, (bassNotes[Math.floor(beatNo / 4) % 4] - 69) / 12);\n  const saw = ((off * f) % 1) * 2 - 1;\n  const bass = saw * Math.exp(-off * 6) * 0.35;\n  // a soft chord pad that never stops\n  const pad = (Math.sin(2 * Math.PI * 220 * t / sampleRate) + Math.sin(2 * Math.PI * 277.2 * t / sampleRate) + Math.sin(2 * Math.PI * 329.6 * t / sampleRate)) * 0.05;\n  // the party next door is only heard while your music is playing through\n  const party = (kick * 0.9 + bass + pad) * params.bed * follow(Math.max(Math.abs(input[0][i]), Math.abs(input[1][i])));\n  for (let ch = 0; ch < 2; ch++) {\n    let y = run(lp, state.f[0][ch], input[ch][i] + party);\n    y = run(lp, state.f[1][ch], y);\n    y = run(boost, state.f[2][ch], y);\n    // tiled walls: a handful of very short, bright reflections\n    const buf = tw[ch];\n    buf[state.tw] = y;\n    let refl = 0;\n    for (let k = 0; k < taps.length; k++) {\n      let r = state.tw - Math.floor(taps[k] * sampleRate * (1 + ch * 0.07));\n      if (r < 0) r += buf.length;\n      refl += buf[r] * Math.pow(0.7, k);\n    }\n    const wet = (y + refl * params.tile * 0.6) * 0.5;\n    (ch ? R : L)[i] = input[ch][i] * (1 - params.mix) + wet * params.mix;\n  }\n  state.tw = (state.tw + 1) % 4096;\n}"
+ }
+}

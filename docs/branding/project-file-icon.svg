@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Velstave project file">
+  <!-- a document with a folded corner, carrying the Velstave mark (Logo B): the icon Windows shows for .slatewave project files -->
+  <path d="M24 8 H80 L108 36 V112 A8 8 0 0 1 100 120 H24 A8 8 0 0 1 16 112 V16 A8 8 0 0 1 24 8 Z" fill="#f2f2f2" stroke="#111214" stroke-width="4"/>
+  <path d="M80 8 V30 A6 6 0 0 0 86 36 H108" fill="#d4d4d8" stroke="#111214" stroke-width="4" stroke-linejoin="round"/>
+  <rect x="30" y="46" width="64" height="64" rx="14" fill="#111214"/>
+  <g fill="#f2f2f2">
+    <rect x="41" y="75" width="6" height="20" rx="3"/>
+    <rect x="50" y="63" width="6" height="32" rx="3"/>
+    <rect x="59" y="69" width="6" height="18" rx="3"/>
+    <rect x="68" y="61" width="6" height="26" rx="3"/>
+    <rect x="77" y="57" width="6" height="20" rx="3"/>
+  </g>
+</svg>

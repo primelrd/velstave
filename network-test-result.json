@@ -1,0 +1,58 @@
+{
+ "attempts": {
+  "fetch-hostname": "failed: Failed to fetch",
+  "fetch-ip-literal": "failed: Failed to fetch",
+  "fetch-post-body": "failed: Failed to fetch",
+  "xhr": "failed: xhr error",
+  "websocket": "failed: ws error",
+  "image-beacon": "failed: image error",
+  "sendBeacon-queued": "true",
+  "eventsource": "failed: eventsource error",
+  "worker-fetch": "failed: err Failed to fetch",
+  "remote-module-import": "failed: Failed to fetch dynamically imported module: https://cdn.jsdelivr.net/npm/lodash",
+  "plugin-style-code": "failed: Failed to fetch",
+  "webrtc-stun": "failed: no public address (no candidates)"
+ },
+ "blockedAfterAttempts": [
+  "slatewave:net-blocked:https://example.com:xhr",
+  "slatewave:net-blocked:http://93.184.215.14:xhr",
+  "slatewave:net-blocked:https://example.org:xhr",
+  "slatewave:net-blocked:https://example.net:xhr",
+  "slatewave:net-blocked:wss://echo.websocket.org:webSocket",
+  "slatewave:net-blocked:https://example.com:image",
+  "slatewave:net-blocked:https://example.com:ping",
+  "slatewave:net-blocked:https://example.com:xhr",
+  "slatewave:net-blocked:https://example.com:xhr",
+  "slatewave:net-blocked:https://cdn.jsdelivr.net:script",
+  "slatewave:net-blocked:https://example.com:xhr"
+ ],
+ "blockedCount": 11,
+ "playing": true,
+ "recording": {
+  "armed": true,
+  "armedCount": 1,
+  "recordingWas": true,
+  "clipsBefore": 4,
+  "clipsAfter": 5
+ },
+ "savedFiles": [
+  "Test fixture.velstave"
+ ],
+ "exports": [
+  {
+   "file": "network-test-mp3.mp3",
+   "bytes": 501635
+  },
+  {
+   "file": "network-test-wav.wav",
+   "bytes": 2205044
+  }
+ ],
+ "reopen": {
+  "bytes": 104589
+ },
+ "about": "Velstave 0.1.0 BetaA free, open-source music studio that works entirely on this computer. Developed with assistance from Claude AI under human direction.Your songs and recordings stay on this computer and are yours. Velstave has no accounts and no telemetry, and it makes no network connections.",
+ "blockedDuringFeatures": 0,
+ "blockedFeatureLogs": [],
+ "pageErrors": []
+}

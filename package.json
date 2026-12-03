@@ -1,0 +1,174 @@
+{
+  "name": "velstave",
+  "productName": "Velstave",
+  "description": "A free, open-source desktop music studio that works entirely on your computer. No accounts, no uploads, no telemetry.",
+  "author": {
+    "name": "Velstave contributors"
+  },
+  "private": true,
+  "version": "0.1.0-beta.1",
+  "legacyDataFolder": "Slatewave Studio",
+  "type": "module",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build --configLoader native && node scripts/postbuild.mjs",
+    "preview": "vite preview --configLoader native",
+    "website": "node scripts/website-preview.mjs",
+    "test:plugins": "node scripts/test-plugin-templates.mjs",
+    "test:desktop": "node scripts/test-desktop.mjs",
+    "test:controls": "node scripts/test-studio-controls.mjs",
+    "build:studio": "vite build --mode app",
+    "app": "vite build --mode app && electron .",
+    "build:app": "node scripts/fetch-speech-model.mjs --check && vite build --mode app && electron-builder --publish never",
+    "build:app:win": "node scripts/fetch-speech-model.mjs --check && node scripts/make-third-party-notices.mjs && vite build --mode app && electron-builder --win --publish never",
+    "build:app:mac": "node scripts/fetch-speech-model.mjs --check && vite build --mode app && electron-builder --mac --publish never",
+    "build:app:linux": "node scripts/fetch-speech-model.mjs --check && vite build --mode app && electron-builder --linux --publish never",
+    "test": "node scripts/test-audio-regressions.mjs && node scripts/test-held-notes.mjs && node scripts/test-performance.mjs && node scripts/test-clip-editing.mjs && node scripts/test-mic-timing.mjs && node scripts/test-project-file.mjs && node scripts/test-midi-messages.mjs && node scripts/test-idle-silence.mjs && node scripts/test-analyze.mjs && node scripts/test-pitch.mjs && node scripts/test-note-sculpt.mjs && node scripts/test-instruments.mjs && node scripts/test-chopper.mjs && node scripts/test-lyrics-doc.mjs && node scripts/test-lyrics-sync.mjs && node scripts/test-artwork.mjs && node scripts/test-pro-tools.mjs && node scripts/test-ideas.mjs && node scripts/test-theme-contrast.mjs && node scripts/test-presets.mjs && node scripts/test-pitch-worklet-soak.mjs 0.5 && node scripts/test-plugin-templates.mjs && node scripts/test-launch-args.mjs && node scripts/test-identity.mjs && node scripts/test-project-names.mjs && node scripts/test-files.mjs && node scripts/test-protocol-paths.mjs",
+    "test:audio": "electron scripts/test-audio-render.cjs",
+    "test:website": "electron scripts/test-website.cjs",
+    "test:idle": "node scripts/test-live-idle.mjs",
+    "test:recording": "node scripts/test-live-recording.mjs",
+    "test:editing": "node scripts/test-editing.mjs",
+    "test:sidebar": "node scripts/test-sidebar.mjs",
+    "test:vocal": "node scripts/test-vocal-chain.mjs",
+    "test:effects": "node scripts/test-effects-app.mjs",
+    "test:samples": "node scripts/test-samples-app.mjs",
+    "test:background": "node scripts/test-background-audio.mjs",
+    "test:rack": "node scripts/test-rack.mjs",
+    "test:workspace": "node scripts/test-workspace.mjs",
+    "test:themes": "node scripts/test-themes.mjs",
+    "test:lyrics": "node scripts/test-lyrics-writer.mjs",
+    "test:lyricsync": "node scripts/test-lyrics-sync-app.mjs",
+    "test:lyricheaders": "node scripts/test-lyrics-headers-app.mjs",
+    "test:window": "node scripts/test-window-state-app.mjs",
+    "test:background-picture": "node scripts/test-studio-background-app.mjs",
+    "test:scroll": "node scripts/test-timeline-scroll-app.mjs",
+    "test:open": "node scripts/test-open-projects-app.mjs",
+    "test:network": "node scripts/test-network-app.mjs",
+    "test:livewave": "node scripts/test-live-waveform-app.mjs",
+    "test:headers": "node scripts/test-track-headers-app.mjs",
+    "test:editors": "node scripts/test-plugin-editors-app.mjs",
+    "test:transcribe": "node scripts/test-transcribe-app.mjs",
+    "test:artwork": "node scripts/test-artwork-app.mjs",
+    "test:tools": "node scripts/test-studio-tools-app.mjs",
+    "test:files": "node scripts/test-file-management-app.mjs",
+    "test:mp3": "node scripts/test-mp3-export-app.mjs",
+    "test:ideas": "node scripts/test-ideas-portability-app.mjs",
+    "test:ghosts": "node scripts/test-ghost-notes-app.mjs",
+    "test:library": "node scripts/test-plugin-library-app.mjs",
+    "test:toggles": "node scripts/test-toggles-app.mjs",
+    "test:scale": "node scripts/test-ui-scale-app.mjs",
+    "test:visuals": "node scripts/test-template-visuals-app.mjs",
+    "test:recovery": "node scripts/test-audio-recovery-app.mjs",
+    "make:library": "node scripts/make-sample-library.mjs",
+    "probe:devices": "electron scripts/probe-audio-devices.cjs",
+    "fetch:model": "node scripts/fetch-speech-model.mjs",
+    "audit:personal": "node scripts/audit-personal-data.mjs"
+  },
+  "build": {
+    "appId": "com.slatewave.studio",
+    "productName": "Velstave",
+    "fileAssociations": [
+      {
+        "ext": "velstave",
+        "name": "Velstave.Project",
+        "description": "Velstave Project",
+        "role": "Editor",
+        "icon": "electron/project-file.ico"
+      },
+      {
+        "ext": "slatewave",
+        "name": "Velstave.Project",
+        "description": "Velstave Project",
+        "role": "Editor",
+        "icon": "electron/project-file.ico"
+      }
+    ],
+    "artifactName": "Velstave-${version}-${os}-${arch}.${ext}",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist-app/**/*",
+      "electron/**/*",
+      "package.json",
+      "!dist-app/vendor/lamejs/**/*"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "electron/icon.ico",
+      "signExecutable": false
+    },
+    "nsis": {
+      "artifactName": "Velstave-Setup-${version}-Windows-${arch}.${ext}",
+      "include": "electron/installer.nsh",
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Velstave",
+      "uninstallDisplayName": "Velstave 0.1.0 Beta"
+    },
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "icon": "electron/icon.png",
+      "category": "public.app-category.music"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "tar.gz"
+      ],
+      "icon": "electron/icon.png",
+      "category": "Audio"
+    },
+    "copyright": "Copyright (c) 2026 Velstave contributors",
+    "extraResources": [
+      {
+        "from": "vendor-models",
+        "to": "models",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "dist-app/vendor/lamejs",
+        "to": "vendor/lamejs",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "electronFuses": {
+      "runAsNode": false,
+      "enableCookieEncryption": true,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true,
+      "grantFileProtocolExtraPrivileges": false
+    }
+  },
+  "devDependencies": {
+    "@fontsource-variable/inter": "^5.1.0",
+    "@huggingface/transformers": "^4.3.2",
+    "@tailwindcss/vite": "^4.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "@webaudiomodules/sdk": "^0.0.12",
+    "electron": "^45.4.1",
+    "electron-builder": "^26.18.0",
+    "lamejs": "^1.2.1",
+    "lucide-react": "^0.460.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "tailwindcss": "^4.0.0",
+    "vite": "^6.0.0"
+  },
+  "license": "GPL-3.0-or-later"
+}

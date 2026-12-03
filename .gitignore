@@ -1,0 +1,43 @@
+node_modules/
+dist/
+dist-app/
+release/
+.test-results/
+test-results/
+*.log
+# records of local development tools (kept beside the app, not part of it)
+feed.json
+questions.json
+usage.json
+assets.json
+transcript.json
+extract-transcript.json
+agent-session.jsonl
+inbox/
+checks/
+capture/
+reference/
+attachments/
+pinned/
+
+
+# rendered songs (large; rebuilt with scripts/render-project.mjs)
+music/*/*.wav
+music/*/*.mp3
+
+# the owner's private test recordings and lyrics: never committed, bundled or published
+private-audio-tests/
+
+# the owner's demo reference recordings: never committed, bundled or published
+demo-references/
+
+# demo previews (rendered by scripts/render-project.mjs; large)
+demos/**/*.wav
+demos/**/*.mp3
+
+# archived demo previews (large; the projects that make them are kept)
+archive/old-demos/**/*.wav
+archive/old-demos/**/*.mp3
+
+# speech model bundled by the desktop build (fetched with scripts/fetch-speech-model.mjs, SHA-256 pinned)
+vendor-models/
