@@ -24,7 +24,7 @@ Record audio, draw melodies and program drums on one timeline. Trim, split, loop
 
 ![An original session playing in the real Velstave studio](docs/showcase/10-studio-playback.gif)
 
-The gallery shows the actual app with three original sessions made for this showcase. These songs are not bundled with the installer. [Capture details](docs/showcase/README.md).
+The gallery shows the actual app with original demo sessions made for this showcase. These songs are not bundled with the installer. [Capture details](docs/showcase/README.md).
 
 ### Build a beat
 
