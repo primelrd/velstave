@@ -149,7 +149,7 @@ class VelstaveReverb extends AudioWorkletProcessor {
     return true;
   }
 }
-registerProcessor('slatewave-reverb', VelstaveReverb);
+registerProcessor('velstave-reverb', VelstaveReverb);
 
 // ---------------- echo: stereo / ping-pong / tape ----------------
 class VelstaveEcho extends AudioWorkletProcessor {
@@ -208,7 +208,7 @@ class VelstaveEcho extends AudioWorkletProcessor {
     return true;
   }
 }
-registerProcessor('slatewave-echo', VelstaveEcho);
+registerProcessor('velstave-echo', VelstaveEcho);
 
 // ---------------- modulation: chorus, doubler, flanger, phaser, tremolo, auto-pan ----------------
 const MODES = ['chorus', 'doubler', 'flanger', 'phaser', 'tremolo', 'autopan'];
@@ -280,7 +280,7 @@ class VelstaveMod extends AudioWorkletProcessor {
     return true;
   }
 }
-registerProcessor('slatewave-mod', VelstaveMod);
+registerProcessor('velstave-mod', VelstaveMod);
 
 // ---------------- shapers: tape saturation, soft clipper, bitcrusher ----------------
 class VelstaveShape extends AudioWorkletProcessor {
@@ -314,7 +314,7 @@ class VelstaveShape extends AudioWorkletProcessor {
     return true;
   }
 }
-registerProcessor('slatewave-shape', VelstaveShape);
+registerProcessor('velstave-shape', VelstaveShape);
 
 // ---------------- transient shaper ----------------
 class VelstaveTransient extends AudioWorkletProcessor {
@@ -340,7 +340,7 @@ class VelstaveTransient extends AudioWorkletProcessor {
     return true;
   }
 }
-registerProcessor('slatewave-transient', VelstaveTransient);
+registerProcessor('velstave-transient', VelstaveTransient);
 
 // ---------------- noise gate ----------------
 class VelstaveGate extends AudioWorkletProcessor {
@@ -374,7 +374,7 @@ class VelstaveGate extends AudioWorkletProcessor {
     return true;
   }
 }
-registerProcessor('slatewave-gate', VelstaveGate);
+registerProcessor('velstave-gate', VelstaveGate);
 
 // ---------------- noise reduction: learn the noise, then gate it out of each frequency ----------------
 function fft(re, im, inv) {
@@ -472,7 +472,7 @@ class VelstaveDenoise extends AudioWorkletProcessor {
     return true;
   }
 }
-registerProcessor('slatewave-denoise', VelstaveDenoise);
+registerProcessor('velstave-denoise', VelstaveDenoise);
 
 // ---------------- look-ahead limiter ----------------
 class VelstaveLimiter extends AudioWorkletProcessor {
@@ -517,7 +517,7 @@ class VelstaveLimiter extends AudioWorkletProcessor {
     return true;
   }
 }
-registerProcessor('slatewave-limiter', VelstaveLimiter);
+registerProcessor('velstave-limiter', VelstaveLimiter);
 
 // ---------------- loudness meter (BS.1770 K-weighting; passes audio through untouched) ----------------
 class VelstaveLoudness extends AudioWorkletProcessor {
@@ -568,7 +568,7 @@ class VelstaveLoudness extends AudioWorkletProcessor {
     return true;
   }
 }
-registerProcessor('slatewave-loudness', VelstaveLoudness);
+registerProcessor('velstave-loudness', VelstaveLoudness);
 `;
 
 export const FX_SOURCE = PROCESSORS;

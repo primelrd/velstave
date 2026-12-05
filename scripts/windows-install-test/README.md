@@ -1,39 +1,33 @@
-# Isolated Windows installer and extension migration test
+# Isolated Windows installer test
 
-This test installs two separately named **test builds**, upgrades between them,
-opens `.velstave` and legacy `.slatewave` files through Windows ShellExecute,
-checks registration and repair, then uninstalls. Never give it a production
-installer. Run it in a disposable Windows account or VM when available.
+This test installs a separately named **test build**, opens `.velstave` projects
+through Windows ShellExecute, checks registration and repair, then uninstalls.
+Run it in a disposable Windows account or VM. Never supply a production installer.
 
-The runner refuses either extension when it already has a class registration in
-HKCU or HKLM, or a Windows `UserChoice`. It also refuses existing test profiles,
-test ProgIDs, test Apps entries and an existing destination app folder. It checks
-the installers' product metadata before changing anything. It cannot verify an
-installer's entire contents: review both build configurations first.
+The runner refuses an existing `.velstave` class registration in HKCU or HKLM,
+a Windows `UserChoice`, an existing test profile, test ProgID, Apps entry or
+installation folder. It checks installer product metadata before changing anything.
+Review the test build configuration as well: metadata alone cannot verify its contents.
 
 ## Test build configuration
 
-Build the current source twice, using the same isolated app ID, for example
-`org.velstave.extension-installtest`. This checks installer upgrade and extension
-transition; a current-source baseline does not prove compatibility with every
-historical binary. Packaged-app tests separately cover legacy project contents.
+Build the current source with this isolated identity:
 
-| Setting | Baseline | Updated build |
-| --- | --- | --- |
-| Product, shortcut and uninstall name | Velstave Legacy Extension Install Test | Velstave Extension Install Test |
-| Version | 0.1.0-beta.0 | Current beta version |
-| File extensions | slatewave | velstave and slatewave |
-| ProgID (`fileAssociations[].name`) | Velstave.ExtensionTest.Legacy | Velstave.ExtensionTest.Project |
-| `extraMetadata.legacyDataFolder` | Baseline product name | Baseline product name |
+| Setting | Test value |
+| --- | --- |
+| App ID | `org.velstave.extension-installtest` |
+| Product, shortcut and uninstall name | `Velstave Extension Install Test` |
+| File extension | `velstave` |
+| ProgID (`fileAssociations[].name`) | `Velstave.ExtensionTest.Project` |
 
-Set `extraMetadata.name` and `extraMetadata.productName` to the corresponding
-test identity. Use separate output folders, disable `runAfterFinish`, disable
-elevation, and enable per-user installation. Use a test-specific NSIS include
-that cleans up only these test ProgIDs and extension defaults. **Do not reuse the
-production NSIS include**, which manages production ProgIDs. Test shortcuts may
-be enabled; their names must be isolated as above.
+Set `extraMetadata.name` and `extraMetadata.productName` to the test product name.
+Use a separate output folder, disable `runAfterFinish`, disable elevation and
+enable per-user installation. Use a test-specific NSIS include that clears only
+the test ProgID and extension default. The production include manages the
+production ProgID and must not be used by this test build. Any shortcuts must
+also use the isolated test name.
 
-After `npm run build:studio`, package each configuration with:
+After `npm run build:studio`, package the reviewed configuration:
 
 ```powershell
 npx electron-builder --win --publish never --config <reviewed-test-config.json>
@@ -43,36 +37,31 @@ npx electron-builder --win --publish never --config <reviewed-test-config.json>
 
 Create a new dedicated test folder with a `My Projects - Cafe 東京` subfolder:
 
-- `Song One.slatewave`: a synthetic valid project named "Song One";
+- `Song One.velstave`: a synthetic valid project named "Song One";
 - `Cafe - Nandu 東京.velstave`: a synthetic valid project named "Cafe - Nandu 東京";
 - `Broken.velstave`: invalid project bytes.
 
-Never use a musician's existing files as fixtures. The runner records SHA-256
-hashes and requires every fixture to remain byte-for-byte unchanged. It retains
-the fixture files and isolated profile after uninstall. To repeat the run, use
-fresh test identities and a fresh folder; it does not erase earlier profiles.
+Use synthetic fixtures. The runner records SHA-256 hashes and requires every
+fixture to remain unchanged. It retains the fixture files and isolated profile
+after uninstall. Use a fresh test name and folder for another run.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts/windows-install-test/install-test.ps1 `
-  -OldInstaller <baseline-test-installer> `
-  -NewInstaller <updated-test-installer> `
+  -Installer <test-installer> `
   -Base <new-test-folder>
 ```
 
-The default test identities match the table. `-OldName`, `-NewName`,
-`-OldProgId`, `-NewProgId`, `-ProjectsFolder` and `-UnicodeProject` allow reviewed
+`-TestName`, `-ProgId`, `-ProjectsFolder` and `-UnicodeProject` support reviewed
 configurations with fresh isolated identities.
 
-The runner checks installation location, one Apps entry, both default extension
-registrations and Open With ProgIDs, quoted open command, project icon, migrated
-recent projects, Unicode double-click opening, single-window second opening,
-invalid file refusal, repair, uninstall cleanup and fixture preservation.
-It snapshots Explorer's extension caches, removes only the test entries it adds,
-and checks that the original values are restored. An unexpected cache change
-fails the run and is retained for review; unrelated registrations are not erased.
+Checks cover the installation folder, one Apps entry, default association,
+Open With ProgID, quoted open command, project icon, Unicode double-click
+opening, one studio window, invalid-file refusal, repair, uninstall cleanup and
+fixture preservation. Explorer extension caches are snapshotted before the run;
+cleanup removes only test entries and checks that original values are restored.
+Unexpected changes fail the run and remain available for review.
 
-Results are written to `result.json`; the pre-test cache snapshot is saved as
-`before.clixml`. Keep these files private because they can contain local paths or
-the names of other installed programs. A successful automated ShellExecute test
-does not replace checking the interactive Open With "Always" chooser or a clean
-computer manually.
+Results are written to `result.json` and the pre-test cache snapshot to
+`before.clixml`. Keep those results private because they contain local paths.
+Automated ShellExecute checks do not replace manual review of the interactive
+Open With chooser and the installer on a clean computer.

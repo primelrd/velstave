@@ -55,11 +55,11 @@ try {
   await click('[aria-label="Music player"] button[aria-label="Lyrics"]');
   await until(`document.querySelector('[data-player-expanded="lyrics"]')`, 20);
   const expanded = await ph();
-  const b1 = await evaluate('window.slatewaveDiagnostics().beat');
+  const b1 = await evaluate('window.velstaveDiagnostics().beat');
   await click('[aria-label="Music player"] button[aria-label="Lyrics"]');
   await until(`!document.querySelector('[data-player-expanded]')`, 20);
   await delay(400);
-  const d = await evaluate('window.slatewaveDiagnostics()');
+  const d = await evaluate('window.velstaveDiagnostics()');
   assert.ok(expanded > compact + 120 && Math.abs((await ph()) - compact) < 2, `player grows and shrinks: ${compact} -> ${expanded}`);
   assert.ok(d.playing && d.beat > b1, 'playback carried on');
   assert.equal(await pressed('[aria-label="Music player"] button[aria-label="Lyrics"]'), 'false');

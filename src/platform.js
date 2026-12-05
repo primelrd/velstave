@@ -1,6 +1,5 @@
-// Which build this is: the website (marketing pages + web studio) or the
-// desktop app, which opens straight into the studio. Set by `npm run build:app`.
-export const IS_APP = import.meta.env.VITE_TARGET === 'app';
+// Every build is the standalone desktop studio.
+export const IS_APP = true;
 
 /** True when running inside the Velstave desktop app window. */
-export const IN_DESKTOP = IS_APP || (typeof window !== 'undefined' && !!window.slatewaveDesktop);
+export const IN_DESKTOP = true;

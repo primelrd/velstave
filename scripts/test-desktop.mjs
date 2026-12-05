@@ -12,17 +12,17 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { resolveAppPath } = require('../electron/protocol-path.cjs');
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-// SLATEWAVE_DEV=1 runs the freshly built studio (npm run build:studio) in the project's own Electron
-const executable = process.argv[2] || (process.env.SLATEWAVE_DEV ? path.join(root, 'node_modules', 'electron', 'dist', 'electron.exe') : path.join(root, 'release', 'win-unpacked', 'Velstave.exe'));
+// VELSTAVE_DEV=1 runs the freshly built studio (npm run build:studio) in the project's own Electron
+const executable = process.argv[2] || (process.env.VELSTAVE_DEV ? path.join(root, 'node_modules', 'electron', 'dist', 'electron.exe') : path.join(root, 'release', 'win-unpacked', 'Velstave.exe'));
 assert.ok(existsSync(executable), `Build the package first: ${executable}`);
 const assetRoot = path.join(root, 'dist-app');
-assert.equal(resolveAppPath(assetRoot, 'app://slatewave/assets/test.js'), path.join(assetRoot, 'assets', 'test.js'));
+assert.equal(resolveAppPath(assetRoot, 'app://velstave/assets/test.js'), path.join(assetRoot, 'assets', 'test.js'));
 assert.equal(resolveAppPath(assetRoot, 'app://wrong/assets/test.js'), null);
-assert.equal(resolveAppPath(assetRoot, 'app://slatewave/%2e%2e%2foutside.js'), null);
-assert.equal(resolveAppPath(assetRoot, 'app://slatewave/%'), null);
-assert.equal(resolveAppPath(assetRoot, 'app://slatewave/a%5cb.js'), null);
+assert.equal(resolveAppPath(assetRoot, 'app://velstave/%2e%2e%2foutside.js'), null);
+assert.equal(resolveAppPath(assetRoot, 'app://velstave/%'), null);
+assert.equal(resolveAppPath(assetRoot, 'app://velstave/a%5cb.js'), null);
 
-const profile = mkdtempSync(path.join(tmpdir(), 'slatewave-desktop-test-'));
+const profile = mkdtempSync(path.join(tmpdir(), 'velstave-desktop-test-'));
 const downloadPath = path.join(profile, 'downloads');
 mkdirSync(downloadPath);
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -63,8 +63,8 @@ async function importTone(selector, name) {
 
 async function storedProject() {
   return evaluate(`(async () => {
-    const db = await new Promise((resolve, reject) => { const r = indexedDB.open('slatewave-studio'); r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); });
-    const project = await new Promise((resolve, reject) => { const r = db.transaction('projects').objectStore('projects').get(localStorage.getItem('slatewave:last-project')); r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); });
+    const db = await new Promise((resolve, reject) => { const r = indexedDB.open('velstave-studio'); r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); });
+    const project = await new Promise((resolve, reject) => { const r = db.transaction('projects').objectStore('projects').get(localStorage.getItem('velstave:last-project')); r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); });
     const audio = await new Promise((resolve, reject) => { const r = db.transaction('audio').objectStore('audio').getAll(); r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); });
     db.close(); return { project: project?.data, audio: audio.map(a => ({ id: a.id, name: a.name, size: a.blob.size })) };
   })()`);
@@ -81,7 +81,7 @@ async function launch(dataDir = profile) {
   });
   const env = { ...process.env };
   delete env.ELECTRON_RUN_AS_NODE;
-  child = spawn(executable, [...(executable.endsWith('electron.exe') ? [root] : []), '--slatewave-smoke-test', `--user-data-dir=${dataDir}`, `--slatewave-test-dialog-dir=${downloadPath}`, `--remote-debugging-port=${port}`, '--remote-allow-origins=http://localhost', ...(process.env.VELSTAVE_TEST_REAL_DEVICES === '1' ? [] : ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'])], { env, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
+  child = spawn(executable, [...(executable.endsWith('electron.exe') ? [root] : []), '--velstave-smoke-test', `--user-data-dir=${dataDir}`, `--velstave-test-dialog-dir=${downloadPath}`, `--remote-debugging-port=${port}`, '--remote-allow-origins=http://localhost', ...(process.env.VELSTAVE_TEST_REAL_DEVICES === '1' ? [] : ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'])], { env, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
   child.stdout.on('data', (chunk) => { logs += chunk; });
   child.stderr.on('data', (chunk) => { logs += chunk; });
   let target;
@@ -89,7 +89,7 @@ async function launch(dataDir = profile) {
     if (child.exitCode !== null) throw new Error(`Desktop exited (${child.exitCode}): ${logs}`);
     try {
       const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
-      target = targets.find((t) => t.type === 'page' && t.url.startsWith('app://slatewave/'));
+      target = targets.find((t) => t.type === 'page' && t.url.startsWith('app://velstave/'));
       if (target) break;
     } catch { /* wait for Chromium's debugger */ }
     await delay(100);
@@ -111,7 +111,7 @@ async function launch(dataDir = profile) {
   await command('Network.enable');
   await command('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath });
   await command('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
-  await evaluate(`localStorage.setItem('slatewave:skip-start', '1')`); // the start window has its own test
+  await evaluate(`localStorage.setItem('velstave:skip-start', '1')`); // the start window has its own test
   await command('Page.reload', { ignoreCache: true });
   await until(`document.querySelector('header input')`);
 }
@@ -175,7 +175,7 @@ public static class VelstaveTestWindow {
 
 try {
   await launch();
-  assert.equal(await evaluate('location.origin'), 'app://slatewave');
+  assert.equal(await evaluate('location.origin'), 'app://velstave');
   assert.equal(await evaluate('navigator.onLine'), false, 'renderer has no network connection');
   // the setup wizard, eight steps: welcome, language, look, workspace, output, microphone, MIDI, start
   const next = `([...document.querySelectorAll('[role="dialog"] button')].find(b => b.textContent.trim().startsWith('Next'))).click()`;
@@ -186,7 +186,7 @@ try {
   await step('language');
   assert.equal(await evaluate(`document.querySelectorAll('[role="dialog"] [role="radio"]').length`), 7, 'seven onboarding languages');
   assert.equal(await evaluate(`[...document.querySelectorAll('[role="dialog"] [role="radio"]')].find(b => b.getAttribute('aria-checked') === 'true')?.textContent.trim()`), 'English', 'English is the default');
-  await evaluate(`localStorage.setItem('slatewave:lang', 'en'); [...document.querySelectorAll('[role="dialog"] button')].find(b => b.textContent.trim() === 'English').click()`);
+  await evaluate(`localStorage.setItem('velstave:lang', 'en'); [...document.querySelectorAll('[role="dialog"] button')].find(b => b.textContent.trim() === 'English').click()`);
   await evaluate(next);
   await step('theme');
   assert.equal(await evaluate(`document.querySelectorAll('[role="dialog"] [role="radio"]').length`), 7, 'seven onboarding themes');
@@ -205,7 +205,7 @@ try {
   assert.equal(await evaluate(`document.querySelectorAll('[data-wizard-step="output"] select').length`), 1, 'one question: the output');
   await evaluate(`document.querySelector('[data-test-sound]').click()`);
   await delay(400);
-  assert.ok((await evaluate(`window.slatewaveDiagnostics().masterDb`)) > -60, 'the test sound plays');
+  assert.ok((await evaluate(`window.velstaveDiagnostics().masterDb`)) > -60, 'the test sound plays');
   await evaluate(next);
   await step('microphone');
   assert.equal(await evaluate(`document.querySelectorAll('[data-wizard-step="microphone"] select').length`), 1, 'one question: the microphone');
@@ -217,13 +217,13 @@ try {
   await until(`!document.querySelector('[data-wizard-step]')`);
   await until(`document.querySelector('button[aria-label="Play"]')`);
   assert.equal(await evaluate(`document.querySelectorAll('[data-lane-track]').length`), 0, 'the new project is completely empty');
-  assert.equal(await evaluate(`window.slatewaveDiagnostics().playing`), false, 'nothing plays by itself');
+  assert.equal(await evaluate(`window.velstaveDiagnostics().playing`), false, 'nothing plays by itself');
   // the rest of this test works on tracks: add one of each kind, as a musician would
   for (const kind of ['Drums', 'Instrument', 'Audio']) await evaluate(`[...document.querySelectorAll('button')].find(b => b.textContent.trim() === '+ ${kind}').click()`);
   await until(`document.querySelectorAll('[data-lane-track]').length === 3`);
-  assert.equal(await evaluate(`localStorage.getItem('slatewave:theme')`), 'deep-forest');
-  assert.equal(await evaluate(`localStorage.getItem('slatewave:setup-done')`), '1');
-  const ws = await evaluate(`({ name: localStorage.getItem('slatewave:workspace-name'), layout: JSON.parse(localStorage.getItem('slatewave:workspace') || '{}'), sidebarSide: document.querySelector('[data-sidebar="open"]') ? (document.querySelector('[data-sidebar="open"]').getBoundingClientRect().left < 200 ? 'left' : 'right') : 'none' })`);
+  assert.equal(await evaluate(`localStorage.getItem('velstave:theme')`), 'deep-forest');
+  assert.equal(await evaluate(`localStorage.getItem('velstave:setup-done')`), '1');
+  const ws = await evaluate(`({ name: localStorage.getItem('velstave:workspace-name'), layout: JSON.parse(localStorage.getItem('velstave:workspace') || '{}'), sidebarSide: document.querySelector('[data-sidebar="open"]') ? (document.querySelector('[data-sidebar="open"]').getBoundingClientRect().left < 200 ? 'left' : 'right') : 'none' })`);
   assert.deepEqual([ws.name, ws.layout.sidebar, ws.sidebarSide], ['Beginner Studio', 'left', 'left'], `the chosen workspace is applied: ${JSON.stringify(ws)}`);
   assert.equal(await evaluate(`document.querySelector('a[href="/login"], a[href="/sign-up"], input[type="password"]') !== null`), false);
   await evaluate(`document.querySelector('button[aria-label="Play"]').click()`);
@@ -317,13 +317,13 @@ try {
   await evaluate(`document.querySelector('button[title^="Save"]').click()`);
   await delay(500);
   const stored = await evaluate(`(async () => {
-    const db = await new Promise((resolve, reject) => { const r = indexedDB.open('slatewave-studio'); r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); });
+    const db = await new Promise((resolve, reject) => { const r = indexedDB.open('velstave-studio'); r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); });
     const projects = await new Promise((resolve, reject) => { const r = db.transaction('projects').objectStore('projects').getAll(); r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); });
     db.close();
     return projects.map(p => ({ id: p.id, name: p.name, tracks: p.data.tracks.length }));
   })()`);
   assert.ok(stored.length > 0 && stored[0].tracks > 0, 'starter project saved to actual IndexedDB');
-  const lastProject = await evaluate(`localStorage.getItem('slatewave:last-project')`);
+  const lastProject = await evaluate(`localStorage.getItem('velstave:last-project')`);
   assert.ok(lastProject);
   const closeName = 'Desktop close save regression';
   await evaluate(`(() => {
@@ -332,16 +332,16 @@ try {
     input.dispatchEvent(new Event('input', { bubbles: true }));
   })()`);
   await until(`document.querySelector('button[title^="Save"]').textContent.includes('•')`);
-  console.log('close-save precondition', await evaluate(`({ bridge: typeof window.slatewaveDesktop?.onBeforeClose, name: document.querySelector('header input').value, dirty: document.querySelector('button[title^="Save"]').textContent })`));
+  console.log('close-save precondition', await evaluate(`({ bridge: typeof window.velstaveDesktop?.onBeforeClose, name: document.querySelector('header input').value, dirty: document.querySelector('button[title^="Save"]').textContent })`));
   // Close well before the 2.5 second autosave debounce. The native close/save
   // acknowledgement must commit this edit before the process can terminate.
   await close();
-  console.log(logs.split(/\r?\n/).filter(l => l.includes('slatewave:lifecycle:')).join('\n'));
+  console.log(logs.split(/\r?\n/).filter(l => l.includes('velstave:lifecycle:')).join('\n'));
   await launch();
   await until(`document.querySelector('button[aria-label="Play"]')`);
   assert.equal(await evaluate(`document.querySelector('[role="dialog"]') !== null`), false, 'setup stays complete after process relaunch');
-  assert.equal(await evaluate(`localStorage.getItem('slatewave:theme')`), 'deep-forest', 'theme survives process relaunch');
-  assert.equal(await evaluate(`localStorage.getItem('slatewave:last-project')`), lastProject, 'same saved project reopened');
+  assert.equal(await evaluate(`localStorage.getItem('velstave:theme')`), 'deep-forest', 'theme survives process relaunch');
+  assert.equal(await evaluate(`localStorage.getItem('velstave:last-project')`), lastProject, 'same saved project reopened');
   assert.equal(await evaluate(`document.querySelector('header input').value`), closeName, 'pending edit flushed before process exit and restored to studio');
   const reopened = await storedProject();
   assert.ok(reopened.project.tracks.some(t => t.regions.some(r => r.bufferId === audioTrack.regions[0].bufferId)), 'imported clip survives process restart');
@@ -421,13 +421,13 @@ try {
   await until(`/Saved [^.]*\\.velstave/.test(document.body.textContent)`);
   const savedFile = path.join(downloadPath, projectFileName());
   const savedBytes = readFileSync(savedFile);
-  assert.equal(savedBytes.toString('ascii', 0, 18), 'SLATEWAVE-PROJECT\n', 'project file has the Velstave header');
+  assert.equal(savedBytes.toString('ascii', 0, 18), 'VELSTAVE-PROJECT\n', 'project file has the Velstave header');
   assert.ok(!readdirSync(downloadPath).some((n) => n.endsWith('.saving')), 'no temporary half-written files left behind');
   await close();
-  const freshProfile = mkdtempSync(path.join(tmpdir(), 'slatewave-fresh-profile-'));
+  const freshProfile = mkdtempSync(path.join(tmpdir(), 'velstave-fresh-profile-'));
   try {
     await launch(freshProfile);
-    await evaluate(`localStorage.setItem('slatewave:setup-done', '1'); localStorage.setItem('slatewave:lang', 'en'); localStorage.setItem('slatewave:skip-start', '1')`);
+    await evaluate(`localStorage.setItem('velstave:setup-done', '1'); localStorage.setItem('velstave:lang', 'en'); localStorage.setItem('velstave:skip-start', '1')`);
     await command('Page.reload', { ignoreCache: true });
     await until(`document.querySelector('button[aria-label="Play"]')`);
     await evaluate(`document.activeElement?.blur(); window.dispatchEvent(new KeyboardEvent('keydown', { key: 'o', code: 'KeyO', ctrlKey: true, bubbles: true }))`);
@@ -478,7 +478,7 @@ try {
   await delay(200);
   const resolvedProfile = path.resolve(profile);
   assert.equal(path.dirname(resolvedProfile), path.resolve(tmpdir()), 'cleanup stays inside the test temp directory');
-  assert.ok(path.basename(resolvedProfile).startsWith('slatewave-desktop-test-'));
+  assert.ok(path.basename(resolvedProfile).startsWith('velstave-desktop-test-'));
   try { rmSync(resolvedProfile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); }
   catch (error) { console.warn('could not remove test profile', error.message); }
 }

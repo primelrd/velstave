@@ -10,12 +10,12 @@ import { openApp, delay, defaultExe } from './lib/desktop-harness.mjs';
 
 const app = await openApp({ exe: process.argv[2] || defaultExe });
 const { evaluate, until, close, errors } = app;
-const diag = () => evaluate('window.slatewaveDiagnostics()');
+const diag = () => evaluate('window.velstaveDiagnostics()');
 const result = {};
 try {
   await evaluate(`(() => { const b = document.querySelector('header button svg.lucide-repeat')?.closest('button'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); })()`);
   await evaluate(`document.querySelector('button[aria-label="Play"]').click()`);
-  await until(`window.slatewaveDiagnostics().masterDb > -60`, 80);
+  await until(`window.velstaveDiagnostics().masterDb > -60`, 80);
   await evaluate(`document.querySelector('button[title="Settings"]').click()`);
   await until(`[...document.querySelectorAll('[role="dialog"] button[aria-expanded]')].some(b => /Hardware tests/.test(b.textContent))`, 30);
   await evaluate(`[...document.querySelectorAll('[role="dialog"] button[aria-expanded]')].find(b => /Hardware tests/.test(b.textContent)).click()`);
@@ -26,11 +26,11 @@ try {
     const beatBefore = (await diag()).beat;
     const t0 = Date.now();
     await evaluate(`document.querySelector('[data-test-recovery="${kind}"]').click()`);
-    await until(`window.slatewaveDiagnostics().scheduler.incidents.length > ${before}`, 100);
+    await until(`window.velstaveDiagnostics().scheduler.incidents.length > ${before}`, 100);
     const detectMs = Date.now() - t0;
     const incident = (await diag()).scheduler.incidents.at(-1);
     // sound again: finite and audible, the transport still moving forward
-    await until(`(() => { const d = window.slatewaveDiagnostics(); return d.playing && d.contextState === 'running' && Number.isFinite(d.masterDb) && d.masterDb > -60; })()`, 100);
+    await until(`(() => { const d = window.velstaveDiagnostics(); return d.playing && d.contextState === 'running' && Number.isFinite(d.masterDb) && d.masterDb > -60; })()`, 100);
     const recoverMs = Date.now() - t0;
     const after = await diag();
     assert.equal(incident.action, 'audio restarted', `${kind}: ${JSON.stringify(incident)}`);

@@ -1,13 +1,9 @@
-﻿# Separately named test installers ONLY. Refuses existing extension ownership or
-# UserChoice. Existing Explorer entries, fixture bytes and profiles are preserved.
+# Separately named test installer only. Existing projects and profiles are retained.
 param(
-  [Parameter(Mandatory = $true)][string]$OldInstaller,
-  [Parameter(Mandatory = $true)][string]$NewInstaller,
+  [Parameter(Mandatory = $true)][string]$Installer,
   [Parameter(Mandatory = $true)][string]$Base,
-  [string]$OldName = 'Velstave Legacy Extension Install Test',
-  [string]$NewName = 'Velstave Extension Install Test',
-  [string]$OldProgId = 'Velstave.ExtensionTest.Legacy',
-  [string]$NewProgId = 'Velstave.ExtensionTest.Project',
+  [string]$TestName = 'Velstave Extension Install Test',
+  [string]$ProgId = 'Velstave.ExtensionTest.Project',
   [string]$ProjectsFolder = 'My Projects - Cafe 東京',
   [string]$UnicodeProject = 'Cafe - Nandu 東京.velstave'
 )
@@ -17,8 +13,7 @@ $dir = Join-Path $Base 'app'
 $projects = Join-Path $Base $ProjectsFolder
 $classes = 'Registry::HKEY_CURRENT_USER\Software\Classes'
 $explorer = 'Registry::HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts'
-$extensions = @('.velstave', '.slatewave')
-$names = @($OldName, $NewName); $progIds = @($OldProgId, $NewProgId)
+$extension = '.velstave'
 $out = [ordered]@{ passed = $false; assertions = [ordered]@{} }; $installed = $false
 function Check($name, $value) {
   $out.assertions[$name] = [bool]$value
@@ -45,19 +40,18 @@ function Snapshot($key) {
 }
 function ReadDefault($key) { if (Test-Path -LiteralPath $key) { return (Get-Item -LiteralPath $key).GetValue('') }; return $null }
 function Recents {
-  $file = Join-Path (Join-Path $env:APPDATA $OldName) 'recent-projects.json'
+  $file = Join-Path (Join-Path $env:APPDATA $TestName) 'recent-projects.json'
   if (Test-Path -LiteralPath $file) { return @(Get-Content -LiteralPath $file -Raw -Encoding UTF8 | ConvertFrom-Json) }; return @()
 }
 function StopApp {
   Get-CimInstance Win32_Process | Where-Object {
-    $_.ExecutablePath -and $_.ExecutablePath.StartsWith($dir + '\', [StringComparison]::OrdinalIgnoreCase) -and
-    ($_.Name -eq "$OldName.exe" -or $_.Name -eq "$NewName.exe")
+    $_.ExecutablePath -and $_.ExecutablePath.StartsWith($dir + '\', [StringComparison]::OrdinalIgnoreCase) -and $_.Name -eq "$TestName.exe"
   } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
   Start-Sleep -Milliseconds 700
 }
-function Install($exe, [switch]$ChooseFolder) {
-  $args = @('/S'); if ($ChooseFolder) { $args += "/D=$dir" }
-  $process = Start-Process -FilePath $exe -ArgumentList $args -WindowStyle Hidden -Wait -PassThru
+function Install([switch]$ChooseFolder) {
+  $installArgs = @('/S'); if ($ChooseFolder) { $installArgs += "/D=$dir" }
+  $process = Start-Process -FilePath $Installer -ArgumentList $installArgs -WindowStyle Hidden -Wait -PassThru
   if ($process.ExitCode -ne 0) { throw "Installer exited $($process.ExitCode)" }; Start-Sleep -Seconds 2
 }
 function Uninstall {
@@ -80,7 +74,7 @@ function OpenProject($file, $expectedName) {
 function Entries {
   return @(foreach ($hive in @('HKEY_CURRENT_USER', 'HKEY_LOCAL_MACHINE')) {
     Get-ChildItem "Registry::$hive\Software\Microsoft\Windows\CurrentVersion\Uninstall" |
-      ForEach-Object { Get-ItemProperty -LiteralPath $_.PSPath } | Where-Object { $_.DisplayName -eq $OldName -or $_.DisplayName -eq $NewName }
+      ForEach-Object { Get-ItemProperty -LiteralPath $_.PSPath } | Where-Object { $_.DisplayName -eq $TestName }
   })
 }
 function RemoveEmptyKey($key) {
@@ -89,93 +83,78 @@ function RemoveEmptyKey($key) {
   }
 }
 function RestoreExplorer {
-  foreach ($ext in $extensions) {
-    $key = "$explorer\$ext"; $list = "$key\OpenWithList"
-    if (Test-Path -LiteralPath $list) {
-      $node = Get-Item -LiteralPath $list
-      foreach ($valueName in $node.GetValueNames()) {
-        if ($node.GetValue($valueName) -in @("$OldName.exe", "$NewName.exe")) { Remove-ItemProperty -LiteralPath $list -Name $valueName }
-      }
-      $beforeList = $cacheBefore[$ext]['\OpenWithList']
-      if ($beforeList -and $beforeList.Contains('MRUList')) { Set-ItemProperty -LiteralPath $list -Name 'MRUList' -Value $beforeList['MRUList'].value }
-      else { Remove-ItemProperty -LiteralPath $list -Name 'MRUList' -ErrorAction SilentlyContinue }
+  $key = "$explorer\$extension"; $list = "$key\OpenWithList"
+  if (Test-Path -LiteralPath $list) {
+    $node = Get-Item -LiteralPath $list
+    foreach ($valueName in $node.GetValueNames()) {
+      if ($node.GetValue($valueName) -eq "$TestName.exe") { Remove-ItemProperty -LiteralPath $list -Name $valueName }
     }
-    foreach ($progId in $progIds) { Remove-ItemProperty -LiteralPath "$key\OpenWithProgids" -Name $progId -ErrorAction SilentlyContinue }
-    foreach ($child in @('OpenWithProgids', 'OpenWithList')) { if (-not $cacheBefore[$ext].Contains("\$child")) { RemoveEmptyKey "$key\$child" } }
-    if ($cacheBefore[$ext].Count -eq 0) { RemoveEmptyKey $key }
+    $beforeList = $cacheBefore['\OpenWithList']
+    if ($beforeList -and $beforeList.Contains('MRUList')) { Set-ItemProperty -LiteralPath $list -Name 'MRUList' -Value $beforeList['MRUList'].value }
+    else { Remove-ItemProperty -LiteralPath $list -Name 'MRUList' -ErrorAction SilentlyContinue }
   }
+  Remove-ItemProperty -LiteralPath "$key\OpenWithProgids" -Name $ProgId -ErrorAction SilentlyContinue
+  foreach ($child in @('OpenWithProgids', 'OpenWithList')) { if (-not $cacheBefore.Contains("\$child")) { RemoveEmptyKey "$key\$child" } }
+  if ($cacheBefore.Count -eq 0) { RemoveEmptyKey $key }
 }
 if ($Base -eq [IO.Path]::GetPathRoot($Base) -or $Base -eq $env:USERPROFILE) { throw 'Use a new dedicated test folder.' }
-foreach ($name in $names) { if ($name -notmatch '^[A-Za-z0-9 -]+Install Test$') { throw 'Test names must end with Install Test.' } }
-foreach ($progId in $progIds) { if ($progId -notmatch '^Velstave\.ExtensionTest\.[A-Za-z0-9]+$') { throw 'Use dedicated extension-test ProgIDs.' } }
-foreach ($file in @($OldInstaller, $NewInstaller)) { if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { throw "Missing installer: $file" } }
-if ((Get-Item -LiteralPath $OldInstaller).VersionInfo.ProductName -ne $OldName -or
-    (Get-Item -LiteralPath $NewInstaller).VersionInfo.ProductName -ne $NewName) { throw 'Installer product metadata does not match the isolated test names.' }
+[void](InsideBase $dir)
+if ($TestName -notmatch '^[A-Za-z0-9 -]+Install Test$') { throw 'Test names must end with Install Test.' }
+if ($ProgId -notmatch '^Velstave\.ExtensionTest\.[A-Za-z0-9]+$') { throw 'Use a dedicated extension-test ProgID.' }
+if (-not (Test-Path -LiteralPath $Installer -PathType Leaf)) { throw "Missing installer: $Installer" }
+if ((Get-Item -LiteralPath $Installer).VersionInfo.ProductName -ne $TestName) { throw 'Installer product metadata does not match the isolated test name.' }
 if (Test-Path -LiteralPath $dir) { throw 'Use a new Base; its app folder must not exist.' }
-foreach ($name in $names) { if (Test-Path -LiteralPath (Join-Path $env:APPDATA $name)) { throw "Existing test profile: $name. Choose fresh names." } }
+if (Test-Path -LiteralPath (Join-Path $env:APPDATA $TestName)) { throw 'Existing test profile. Choose a fresh name.' }
 if (@(Entries).Count -gt 0) { throw 'A named test installation already exists.' }
-foreach ($ext in $extensions) {
-  foreach ($hive in @('HKEY_CURRENT_USER', 'HKEY_LOCAL_MACHINE')) {
-    if (Test-Path -LiteralPath "Registry::$hive\Software\Classes\$ext") { throw "$ext already has an owner; do not run this test here." }
-  }
-  if (Test-Path -LiteralPath "$explorer\$ext\UserChoice") { throw "$ext has a UserChoice; use a clean Windows profile." }
+foreach ($hive in @('HKEY_CURRENT_USER', 'HKEY_LOCAL_MACHINE')) {
+  if (Test-Path -LiteralPath "Registry::$hive\Software\Classes\$extension") { throw "$extension already has an owner; use a clean Windows profile." }
+  if (Test-Path -LiteralPath "Registry::$hive\Software\Classes\$ProgId") { throw 'A test ProgID already exists.' }
 }
-foreach ($progId in $progIds) { foreach ($hive in @('HKEY_CURRENT_USER', 'HKEY_LOCAL_MACHINE')) {
-  if (Test-Path -LiteralPath "Registry::$hive\Software\Classes\$progId") { throw 'A test ProgID already exists.' }
-} }
-$legacy = InsideBase (Join-Path $projects 'Song One.slatewave')
-$modern = InsideBase (Join-Path $projects $UnicodeProject); $broken = InsideBase (Join-Path $projects 'Broken.velstave')
-$hashes = @{}; foreach ($file in @($legacy, $modern, $broken)) {
+if (Test-Path -LiteralPath "$explorer\$extension\UserChoice") { throw "$extension has a UserChoice; use a clean Windows profile." }
+$song = InsideBase (Join-Path $projects 'Song One.velstave')
+$unicode = InsideBase (Join-Path $projects $UnicodeProject); $broken = InsideBase (Join-Path $projects 'Broken.velstave')
+$hashes = @{}; foreach ($file in @($song, $unicode, $broken)) {
   if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { throw "Missing fixture: $file" }; $hashes[$file] = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash
 }
-$cacheBefore = [ordered]@{}; foreach ($ext in $extensions) { $cacheBefore[$ext] = Snapshot "$explorer\$ext" }
-foreach ($ext in $extensions) { foreach ($values in $cacheBefore[$ext].Values) { foreach ($valueName in $values.Keys) {
-  if ($valueName -in $progIds -or $values[$valueName].value -in @("$OldName.exe", "$NewName.exe")) {
-    throw 'A test identity already exists in the Explorer cache; choose fresh isolated names.'
-  }
-} } }
-$out.before = @{ extensionsUnowned = $true; explorer = $cacheBefore }
+$cacheBefore = Snapshot "$explorer\$extension"
+foreach ($values in $cacheBefore.Values) { foreach ($valueName in $values.Keys) {
+  if ($valueName -eq $ProgId -or $values[$valueName].value -eq "$TestName.exe") { throw 'A test identity already exists in the Explorer cache; choose a fresh identity.' }
+} }
+$out.before = @{ extensionUnowned = $true; explorer = $cacheBefore }
 $out.before | Export-Clixml -LiteralPath (Join-Path $Base 'before.clixml')
 try {
-  $installed = $true; Install $OldInstaller -ChooseFolder
-  Check 'oldInstalledInTestFolder' (Test-Path -LiteralPath (Join-Path $dir "$OldName.exe"))
-  Check 'legacyRegisteredByOldBuild' ((ReadDefault "$classes\.slatewave") -eq $OldProgId)
-  OpenProject $legacy 'Song One'; Check 'legacyShellOpenedBaseline' $true; StopApp; Install $NewInstaller
-  Check 'upgradeKeptTestFolder' (Test-Path -LiteralPath (Join-Path $dir "$NewName.exe"))
-  Check 'upgradeRemovedOldExecutable' (-not (Test-Path -LiteralPath (Join-Path $dir "$OldName.exe")))
+  $installed = $true; Install -ChooseFolder
+  Check 'installedInTestFolder' (Test-Path -LiteralPath (Join-Path $dir "$TestName.exe"))
   Check 'oneTestAppsEntry' (@(Entries).Count -eq 1)
-  foreach ($ext in $extensions) {
-    Check "$ext default registration" ((ReadDefault "$classes\$ext") -eq $NewProgId)
-    Check "$ext OpenWithProgids" ((Get-Item -LiteralPath "$classes\$ext\OpenWithProgids").GetValueNames() -contains $NewProgId)
-  }
-  $command = ReadDefault "$classes\$NewProgId\shell\open\command"
-  Check 'commandUsesTestExecutableAndQuotedFile' ($command.Contains((Join-Path $dir "$NewName.exe")) -and $command.Contains('"%1"'))
-  Check 'projectIconPresent' ((ReadDefault "$classes\$NewProgId\DefaultIcon") -like "$dir*")
-  Check 'oldProgIdRemoved' (-not (Test-Path -LiteralPath "$classes\$OldProgId"))
-  Check 'recentsSurvivedUpgrade' (@(Recents | Where-Object { $_.name -eq 'Song One' }).Count -eq 1)
-  OpenProject $modern ([IO.Path]::GetFileNameWithoutExtension($modern)); Check 'newExtensionShellOpened' $true
-  OpenProject $legacy 'Song One'; Check 'legacyShellOpenedUpdatedBuild' $true; Start-Sleep -Seconds 2
-  Check 'singleStudioWindow' (@(Get-Process | Where-Object { $_.ProcessName -eq $NewName -and $_.MainWindowHandle -ne 0 }).Count -eq 1)
-  Start-Sleep -Seconds 2
-  Check 'noSecondProfileCreated' (-not (Test-Path -LiteralPath (Join-Path $env:APPDATA $NewName)))
+  Check 'defaultRegistration' ((ReadDefault "$classes\$extension") -eq $ProgId)
+  Check 'OpenWithProgids' ((Get-Item -LiteralPath "$classes\$extension\OpenWithProgids").GetValueNames() -contains $ProgId)
+  $command = ReadDefault "$classes\$ProgId\shell\open\command"
+  Check 'quotedOpenCommand' ($command.Contains((Join-Path $dir "$TestName.exe")) -and $command.Contains('"%1"'))
+  Check 'projectIconPresent' ((ReadDefault "$classes\$ProgId\DefaultIcon") -like "$dir*")
+  OpenProject $song 'Song One'; Check 'shellOpenedProject' $true
+  OpenProject $unicode ([IO.Path]::GetFileNameWithoutExtension($unicode)); Check 'unicodeShellOpened' $true
+  Check 'bothProjectsRemembered' (@(Recents).Count -eq 2)
+  Check 'singleStudioWindow' (@(Get-Process | Where-Object { $_.ProcessName -eq $TestName -and $_.MainWindowHandle -ne 0 }).Count -eq 1)
   Start-Process -FilePath $broken -WindowStyle Hidden; Start-Sleep -Seconds 3
   Check 'invalidNotRemembered' (@(Recents | Where-Object { $_.name -eq 'Broken' }).Count -eq 0); StopApp
-  Check 'repairTargetOwnedByTest' ((ReadDefault "$classes\$NewProgId\shell\open\command") -eq $command)
-  Remove-Item -LiteralPath "$classes\$NewProgId" -Recurse -Force
-  Install $NewInstaller; Check 'repairRestoredOpenCommand' ((ReadDefault "$classes\$NewProgId\shell\open\command") -eq $command)
+  Check 'repairTargetOwnedByTest' ((ReadDefault "$classes\$ProgId\shell\open\command") -eq $command)
+  Remove-Item -LiteralPath "$classes\$ProgId" -Recurse -Force
+  Install; Check 'repairRestoredOpenCommand' ((ReadDefault "$classes\$ProgId\shell\open\command") -eq $command)
+  Check 'repairKeptRecents' (@(Recents).Count -eq 2)
   Uninstall; $installed = $false
-  foreach ($ext in $extensions) { Check "$ext associationRemoved" (-not (Test-Path -LiteralPath "$classes\$ext")) }
-  foreach ($progId in $progIds) { Check "$progId removed" (-not (Test-Path -LiteralPath "$classes\$progId")) }
-  Check 'testExecutableRemoved' (-not (Test-Path -LiteralPath (Join-Path $dir "$NewName.exe"))); Check 'testAppsEntryRemoved' (@(Entries).Count -eq 0)
+  Check 'associationRemoved' (-not (Test-Path -LiteralPath "$classes\$extension"))
+  Check 'ProgIdRemoved' (-not (Test-Path -LiteralPath "$classes\$ProgId"))
+  Check 'testExecutableRemoved' (-not (Test-Path -LiteralPath (Join-Path $dir "$TestName.exe")))
+  Check 'testAppsEntryRemoved' (@(Entries).Count -eq 0)
   foreach ($file in $hashes.Keys) { Check "fixtureUnchanged $([IO.Path]::GetFileName($file))" ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -eq $hashes[$file]) }
-  Check 'testProfileRetained' (Test-Path -LiteralPath (Join-Path $env:APPDATA $OldName)); $out.passed = $true
+  Check 'testProfileRetained' (Test-Path -LiteralPath (Join-Path $env:APPDATA $TestName)); $out.passed = $true
 } catch { $out.error = $_.Exception.Message; throw }
 finally {
   try { StopApp } catch { $out.stopCleanupError = $_.Exception.Message; $out.passed = $false }
   if ($installed) { try { Uninstall } catch { $out.cleanupError = $_.Exception.Message } }
   try { RestoreExplorer } catch { $out.cacheCleanupError = $_.Exception.Message; $out.passed = $false }
   try {
-    $cacheAfter = [ordered]@{}; foreach ($ext in $extensions) { $cacheAfter[$ext] = Snapshot "$explorer\$ext" }
+    $cacheAfter = Snapshot "$explorer\$extension"
     $out.explorerRestored = (($cacheAfter | ConvertTo-Json -Depth 20 -Compress) -eq ($cacheBefore | ConvertTo-Json -Depth 20 -Compress))
   } catch { $out.cacheSnapshotError = $_.Exception.Message; $out.explorerRestored = $false }
   if (-not $out.explorerRestored) { $out.passed = $false }

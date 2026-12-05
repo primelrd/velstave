@@ -48,9 +48,9 @@ import { packProject, unpackProject, audioIdsOf } from './projectFile.js';
 import { isProjectFileName, stripProjectExtension, newProjectFileName, projectFileName } from './projectNames.js';
 import { version as APP_VERSION } from '../../package.json';
 
-const LAST_KEY = 'slatewave:last-project';
+const LAST_KEY = 'velstave:last-project';
 // which project file on disk each project was last saved to or opened from
-const FILES_KEY = 'slatewave:project-files';
+const FILES_KEY = 'velstave:project-files';
 const readFileMap = () => {
   try {
     return JSON.parse(localStorage.getItem(FILES_KEY)) || {};
@@ -64,7 +64,7 @@ const pickProjectFile = () =>
   new Promise((resolve) => {
     const input = document.createElement('input');
     input.type = 'file';
-    input.accept = '.velstave,.slatewave';
+    input.accept = '.velstave';
     input.onchange = async () => {
       const f = input.files?.[0];
       resolve(f ? { name: stripProjectExtension(f.name), bytes: new Uint8Array(await f.arrayBuffer()) } : null);
@@ -80,8 +80,8 @@ function ClipPanel({ track, region, project, update, snapshot, notify, onBuffers
   const [tab, setTab] = useState(region.sculpt ? 'sculpt' : 'clip');
   useEffect(() => {
     const open = (e) => e.detail === region.id && setTab('sculpt');
-    window.addEventListener('slatewave:open-sculpt', open);
-    return () => window.removeEventListener('slatewave:open-sculpt', open);
+    window.addEventListener('velstave:open-sculpt', open);
+    return () => window.removeEventListener('velstave:open-sculpt', open);
   }, [region.id]);
   const tabs = (
     <div className="flex gap-1 border-b border-line bg-panel px-3 pt-1.5" role="tablist" aria-label="Audio clip editor">
@@ -239,7 +239,7 @@ export default function Studio() {
   const [showProjects, setShowProjects] = useState(false);
   const [showExport, setShowExport] = useState(false);
   const [fileInfo, setFileInfo] = useState(null);
-  const desktopFiles = typeof window !== 'undefined' ? window.slatewaveDesktop?.files : null;
+  const desktopFiles = typeof window !== 'undefined' ? window.velstaveDesktop?.files : null;
   const [exporting, setExporting] = useState(false);
   const [pluginTrackId, setPluginTrackId] = useState(null); // the plugin creator (advanced), for this track
   const [creatorTab, setCreatorTab] = useState('create');
@@ -364,7 +364,7 @@ export default function Studio() {
       // automated tests' fixture: it loads only when the desktop app runs in test mode AND a
       // test asked for it, never for a person (it used to load whenever a leftover
       // 'skip-start' flag was present, and tests then played it through the speakers).
-      const fixture = window.slatewaveDesktop?.testMode && localStorage.getItem('slatewave:skip-start');
+      const fixture = window.velstaveDesktop?.testMode && localStorage.getItem('velstave:skip-start');
       const proj = p || (fixture ? starterProject() : createProject());
       replace(proj);
       setSavedJson(p ? JSON.stringify(p) : null);
@@ -577,7 +577,7 @@ export default function Studio() {
     return !results.some((result) => result === false);
   }, []);
   settleRef.current = settleRecording;
-  useEffect(() => window.slatewaveDesktop?.onBeforeClose(async () => {
+  useEffect(() => window.velstaveDesktop?.onBeforeClose(async () => {
     keyboardNotes.current.releaseAll();
     midiNotes.current.releaseAll();
     // stop() finalizes a recording asynchronously (decode + store its audio).
@@ -623,7 +623,7 @@ export default function Studio() {
   };
 
   /**
-   * Open a .velstave or legacy .slatewave file, wherever it comes from: the Open dialog, Recent, Windows (a
+   * Open a .velstave file, wherever it comes from: the Open dialog, Recent, Windows (a
    * double-click or Open With) or a file dropped on the studio. Every way asks about unsaved
    * changes first (Save Current Project / Discard Changes / Cancel), then reads and checks
    * the file; its sounds go into the studio library, then the song opens.
@@ -676,7 +676,7 @@ export default function Studio() {
     const isProjectDrag = (e) => [...(e.dataTransfer?.items || [])].some((it) => it.kind === 'file') && [...(e.dataTransfer?.types || [])].includes('Files');
     const projectIn = (e) => [...(e.dataTransfer?.files || [])].find((f) => isProjectFileName(f.name));
     const over = (e) => { if (isProjectDrag(e)) { e.preventDefault(); } };
-    const enter = (e) => { if (isProjectDrag(e) && [...(e.dataTransfer?.items || [])].some((it) => it.type === '' || /velstave|slatewave/i.test(it.type))) setProjectDrag(true); };
+    const enter = (e) => { if (isProjectDrag(e) && [...(e.dataTransfer?.items || [])].some((it) => it.type === '' || /velstave/i.test(it.type))) setProjectDrag(true); };
     const leave = (e) => { if (e.target === document.documentElement || e.relatedTarget == null) setProjectDrag(false); };
     const drop = (e) => {
       setProjectDrag(false);
@@ -691,7 +691,7 @@ export default function Studio() {
       if (e.dataTransfer?.files?.length && !e.defaultPrevented && !e.target.closest?.('[data-timeline-scroller]')) {
         e.preventDefault();
         const names = [...e.dataTransfer.files].map((f) => f.name).join(', ');
-        notify(`${names}: drop .velstave or legacy .slatewave projects anywhere to open them, or audio files (WAV, MP3, OGG, FLAC, M4A) on the timeline to import them.`, 'error');
+        notify(`${names}: drop project files anywhere to open them, or audio files (WAV, MP3, OGG, FLAC, M4A) on the timeline to import them.`, 'error');
       }
     };
     window.addEventListener('dragover', over);
@@ -714,7 +714,7 @@ export default function Studio() {
     setSelection({ trackId: p.tracks[0]?.id ?? null, regionId: null });
     setShowProjects(false);
     engine.seek(0);
-    window.dispatchEvent(new Event('slatewave:rewind'));
+    window.dispatchEvent(new Event('velstave:rewind'));
     return true;
   };
 
@@ -760,7 +760,7 @@ export default function Studio() {
   };
   const [showStart, setShowStart] = useState(() => {
     try {
-      return IS_APP && !!localStorage.getItem(WIZARD_KEY) && !localStorage.getItem('slatewave:skip-start');
+      return IS_APP && !!localStorage.getItem(WIZARD_KEY) && !localStorage.getItem('velstave:skip-start');
     } catch {
       return false;
     }
@@ -791,11 +791,11 @@ export default function Studio() {
 
   const rewind = () => {
     engine.seek(0);
-    window.dispatchEvent(new Event('slatewave:rewind'));
+    window.dispatchEvent(new Event('velstave:rewind'));
   };
 
   // After the setup wizard: an empty song, with the project chooser over the studio. If a
-  // project was already opened (a .slatewave file double-clicked before Velstave was ever set
+  // project was already opened (a .velstave file double-clicked before Velstave was ever set
   // up), it stays open and the chooser isn't shown.
   const finishWizard = async (workspace) => {
     const current = getProject();
@@ -804,7 +804,7 @@ export default function Studio() {
     // the workspace chosen in the wizard (the default layout unless customised)
     if (workspace && PRESETS[workspace.preset]) {
       setLayout({ ...structuredClone(PRESETS[workspace.preset]), sidebar: workspace.sidebar });
-      try { localStorage.setItem('slatewave:workspace-name', workspace.preset); } catch { /* not kept */ }
+      try { localStorage.setItem('velstave:workspace-name', workspace.preset); } catch { /* not kept */ }
     }
     try {
       localStorage.setItem(WIZARD_KEY, '1');
@@ -812,7 +812,7 @@ export default function Studio() {
       /* the wizard may show again next time */
     }
     setShowWizard(false);
-    if (IS_APP && !openedFile && !localStorage.getItem('slatewave:skip-start')) setShowStart(true);
+    if (IS_APP && !openedFile && !localStorage.getItem('velstave:skip-start')) setShowStart(true);
   };
 
   const deleteTrack = (id) => {

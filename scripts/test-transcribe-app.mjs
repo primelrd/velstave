@@ -1,17 +1,17 @@
 // Lyrics transcription in the packaged app, fully offline: a spoken recording
 // (made with Windows' own speech synthesiser) becomes timed lines in the Lyrics
 // Writer and bubbles on its clip; an instrumental tone produces no lyrics.
-// The speech model is the one bundled with the app (SLATEWAVE_MODELS may point at another
+// The speech model is the one bundled with the app (VELSTAVE_MODELS may point at another
 // copy); nothing is downloaded and this test has no network. The spoken take is made with
 // scripts/lib/speech-reference.ps1 (Windows' speech synthesiser).
-//   SLATEWAVE_SPEECH=<speech.wav> node scripts/test-transcribe-app.mjs [exe]
+//   VELSTAVE_SPEECH=<speech.wav> node scripts/test-transcribe-app.mjs [exe]
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { openApp, delay, defaultExe } from './lib/desktop-harness.mjs';
 
-const models = process.env.SLATEWAVE_MODELS;
-const speech = process.env.SLATEWAVE_SPEECH;
-assert.ok(speech, 'set SLATEWAVE_SPEECH (a spoken WAV, see scripts/lib/speech-reference.ps1)');
+const models = process.env.VELSTAVE_MODELS;
+const speech = process.env.VELSTAVE_SPEECH;
+assert.ok(speech, 'set VELSTAVE_SPEECH (a spoken WAV, see scripts/lib/speech-reference.ps1)');
 const app = await openApp({ exe: process.argv[2] || defaultExe, models: models || null });
 const { evaluate, until, close, errors } = app;
 const importWav = (b64, name) => evaluate(`(() => {

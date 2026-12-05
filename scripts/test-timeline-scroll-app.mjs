@@ -19,7 +19,7 @@ import path from 'node:path';
 import { openApp, delay, defaultExe } from './lib/desktop-harness.mjs';
 
 const exe = process.argv[2] || defaultExe;
-const work = mkdtempSync(path.join(tmpdir(), 'slatewave-scroll-'));
+const work = mkdtempSync(path.join(tmpdir(), 'velstave-scroll-'));
 const result = {};
 const SC = `document.querySelector('[data-timeline-scroller]')`;
 try {
@@ -27,7 +27,7 @@ try {
     const app = await openApp({ exe, work, visible: true });
     const { evaluate, until, command, close, errors } = app;
     try {
-      const view = () => evaluate(`(() => { const s = ${SC}; const d = window.slatewaveDiagnostics(); return { left: Math.round(s.scrollLeft), max: s.scrollWidth - s.clientWidth, width: s.clientWidth, playing: d.playing, beat: d.beat, db: d.masterDb }; })()`);
+      const view = () => evaluate(`(() => { const s = ${SC}; const d = window.velstaveDiagnostics(); return { left: Math.round(s.scrollLeft), max: s.scrollWidth - s.clientWidth, width: s.clientWidth, playing: d.playing, beat: d.beat, db: d.masterDb }; })()`);
       // a view held for a while: did it stay where it was put?
       const holds = async (left, ms = 1500) => { const seen = []; const t0 = Date.now(); while (Date.now() - t0 < ms) { seen.push((await view()).left); await delay(100); } return { min: Math.min(...seen), max: Math.max(...seen), wanted: left, held: seen.every((x) => Math.abs(x - left) <= 2) }; };
       const play = () => evaluate(`document.querySelector('button[aria-label="Play"]')?.click()`);
@@ -80,7 +80,7 @@ try {
       await until(`document.querySelector('[data-back-to-playhead]')`, 30);
       await evaluate(`document.querySelector('[data-back-to-playhead]').click()`);
       await delay(400);
-      const followed = await evaluate(`(() => { const s = ${SC}; const x = Math.max(0, window.slatewaveDiagnostics().beat) * Number(s.dataset.zoom); return { left: s.scrollLeft, x, inView: x >= s.scrollLeft - 4 && x <= s.scrollLeft + s.clientWidth }; })()`);
+      const followed = await evaluate(`(() => { const s = ${SC}; const x = Math.max(0, window.velstaveDiagnostics().beat) * Number(s.dataset.zoom); return { left: s.scrollLeft, x, inView: x >= s.scrollLeft - 4 && x <= s.scrollLeft + s.clientWidth }; })()`);
       result.backToPlayhead = followed;
       assert.ok(followed.inView, `the playhead is in view again: ${JSON.stringify(followed)}`);
       assert.equal(await evaluate(`!!document.querySelector('[data-back-to-playhead]')`), false, 'the button goes away while following');
@@ -91,7 +91,7 @@ try {
       await mouse('mousePressed', far.x, far.y); await mouse('mouseReleased', far.x, far.y);
       await delay(300);
       await dragThumb(-3000);
-      result.playheadOffScreen = await evaluate(`(() => { const s = ${SC}; return Math.max(0, window.slatewaveDiagnostics().beat) * Number(s.dataset.zoom) > s.scrollLeft + s.clientWidth; })()`);
+      result.playheadOffScreen = await evaluate(`(() => { const s = ${SC}; return Math.max(0, window.velstaveDiagnostics().beat) * Number(s.dataset.zoom) > s.scrollLeft + s.clientWidth; })()`);
       assert.ok(result.playheadOffScreen, 'the playhead is off screen while the clips are in view');
       const clip = await evaluate(`(() => { const s = ${SC}.getBoundingClientRect(); const c = [...document.querySelectorAll('[role="button"][aria-label*=" on "]')].map(e => ({ e, r: e.getBoundingClientRect() })).find(o => o.e.getAttribute('aria-pressed') !== 'true' && o.r.right > s.left + 300 && o.r.left < s.right - 40); if (!c) return null; const x = Math.max(c.r.left, s.left + 260) + 30, y = c.r.top + c.r.height / 2; c.e.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, clientX: x, clientY: y })); window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, button: 0, clientX: x, clientY: y })); return c.e.getAttribute('aria-label'); })()`);
       await delay(200);
@@ -130,7 +130,7 @@ try {
       await mouse('mousePressed', grip.x, grip.y);
       await mouse('mouseMoved', grip.x + 3, grip.y);
       const loopLeft = (await view()).left;
-      const loopBeats = await evaluate(`(async () => { const seen = []; const t0 = performance.now(); while (performance.now() - t0 < 12000) { seen.push(window.slatewaveDiagnostics().beat); await new Promise(r => setTimeout(r, 200)); } return seen; })()`);
+      const loopBeats = await evaluate(`(async () => { const seen = []; const t0 = performance.now(); while (performance.now() - t0 < 12000) { seen.push(window.velstaveDiagnostics().beat); await new Promise(r => setTimeout(r, 200)); } return seen; })()`);
       const wrapped = loopBeats.some((b, i) => i && b < loopBeats[i - 1] - 1);
       result.loop = { wrapped, viewHeld: (await holds(loopLeft, 800)).held };
       await mouse('mouseReleased', grip.x + 3, grip.y);
@@ -140,7 +140,7 @@ try {
       await evaluate(`(() => { const b = document.querySelector('header button svg.lucide-repeat')?.closest('button'); if (b && b.getAttribute('aria-pressed') === 'true') b.click(); })()`);
 
       // 11-16. Follow Playhead on, at a tempo where the playhead crosses the window in a few seconds
-      const inView = `(() => { const s = ${SC}; const x = Math.max(0, window.slatewaveDiagnostics().beat) * Number(s.dataset.zoom); return x >= s.scrollLeft - 4 && x <= s.scrollLeft + s.clientWidth; })()`;
+      const inView = `(() => { const s = ${SC}; const x = Math.max(0, window.velstaveDiagnostics().beat) * Number(s.dataset.zoom); return x >= s.scrollLeft - 4 && x <= s.scrollLeft + s.clientWidth; })()`;
       const backShown = () => evaluate(`!!document.querySelector('[data-back-to-playhead]')`);
       const setBpm = (v) => evaluate(`(() => { const i = document.querySelector('input[aria-label="BPM"]'); i.focus(); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, '${v}'); i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new FocusEvent('focusout', { bubbles: true })); })()`);
       const watch = async (ms) => { const seen = []; const t0 = Date.now(); while (Date.now() - t0 < ms) { const v = await view(); seen.push({ t: Date.now() - t0, left: v.left, inView: await evaluate(inView), back: await backShown() }); await delay(120); } return seen; };
@@ -252,7 +252,7 @@ try {
       // fast enough that the playhead crosses the window edge in a few seconds
       await evaluate(`(() => { const i = document.querySelector('input[aria-label="BPM"]'); i.focus(); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, '240'); i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new FocusEvent('focusout', { bubbles: true })); })()`);
       const offHold = await holds(fixed, 6000);
-      const crossed = await evaluate(`(() => { const s = ${SC}; return Math.max(0, window.slatewaveDiagnostics().beat) * Number(s.dataset.zoom) > s.scrollLeft + s.clientWidth; })()`);
+      const crossed = await evaluate(`(() => { const s = ${SC}; return Math.max(0, window.velstaveDiagnostics().beat) * Number(s.dataset.zoom) > s.scrollLeft + s.clientWidth; })()`);
       await pause();
       result.followOff = { ...offHold, playheadLeftTheView: crossed };
       assert.ok(offHold.held && crossed, `with Follow Playhead off the view stays put: ${JSON.stringify(result.followOff)}`);

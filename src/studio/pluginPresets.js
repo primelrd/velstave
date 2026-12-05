@@ -5,7 +5,7 @@
 import { NATIVE_EFFECTS } from '../audio/nativeEffects.js';
 import { templatePresets, templatePresetNotes } from '../audio/factoryPresets.js';
 
-const KEY = 'slatewave:presets';
+const KEY = 'velstave:presets';
 
 /** Which preset list an instance uses. */
 export function presetKind(inst) {
@@ -91,13 +91,13 @@ export function deletePreset(kind, name) {
 
 /** A preset as a shareable file's text. */
 export function presetFile(kind, name, params) {
-  return JSON.stringify({ format: 'slatewave-preset', version: 1, plugin: kind, name, params }, null, 2);
+  return JSON.stringify({ format: 'velstave-preset', version: 1, plugin: kind, name, params }, null, 2);
 }
 
 /** Read a preset file; only numbers for parameters this plugin has are kept. */
 export function parsePresetFile(text, kind, paramList) {
   const data = JSON.parse(text);
-  if (data?.format !== 'slatewave-preset' || typeof data.params !== 'object') throw new Error('This file is not a Velstave preset.');
+  if (data?.format !== 'velstave-preset' || typeof data.params !== 'object') throw new Error('This file is not a Velstave preset.');
   if (data.plugin && data.plugin !== kind) throw new Error(`This preset is for a different plugin (${String(data.plugin).replace(/^\w+:/, '')}).`);
   const ids = new Map(paramList.map((p) => [p.id, p]));
   const params = {};

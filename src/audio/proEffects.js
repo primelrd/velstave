@@ -148,7 +148,7 @@ class VelstaveDynEq extends AudioWorkletProcessor {
     return true;
   }
 }
-registerProcessor('slatewave-dyneq', VelstaveDynEq);
+registerProcessor('velstave-dyneq', VelstaveDynEq);
 `;
 const ready = new WeakMap();
 async function dynEqNode(ctx) {
@@ -157,7 +157,7 @@ async function dynEqNode(ctx) {
     ready.set(ctx, ctx.audioWorklet.addModule(url).finally(() => URL.revokeObjectURL(url)));
   }
   await ready.get(ctx);
-  const node = new AudioWorkletNode(ctx, 'slatewave-dyneq', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2] });
+  const node = new AudioWorkletNode(ctx, 'velstave-dyneq', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2] });
   const live = {};
   node.port.onmessage = ({ data }) => Object.assign(live, data);
   return { node, live, param: (n) => node.parameters.get(n) };

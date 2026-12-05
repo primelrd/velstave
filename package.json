@@ -7,14 +7,11 @@
   },
   "private": true,
   "version": "0.1.0-beta.1",
-  "legacyDataFolder": "Slatewave Studio",
   "type": "module",
   "main": "electron/main.cjs",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build --configLoader native && node scripts/postbuild.mjs",
-    "preview": "vite preview --configLoader native",
-    "website": "node scripts/website-preview.mjs",
+    "dev": "vite build --mode app && electron .",
+    "build": "vite build --configLoader native --mode app",
     "test:plugins": "node scripts/test-plugin-templates.mjs",
     "test:desktop": "node scripts/test-desktop.mjs",
     "test:controls": "node scripts/test-studio-controls.mjs",
@@ -26,7 +23,6 @@
     "build:app:linux": "node scripts/fetch-speech-model.mjs --check && vite build --mode app && electron-builder --linux --publish never",
     "test": "node scripts/test-audio-regressions.mjs && node scripts/test-held-notes.mjs && node scripts/test-performance.mjs && node scripts/test-clip-editing.mjs && node scripts/test-mic-timing.mjs && node scripts/test-project-file.mjs && node scripts/test-midi-messages.mjs && node scripts/test-idle-silence.mjs && node scripts/test-analyze.mjs && node scripts/test-pitch.mjs && node scripts/test-note-sculpt.mjs && node scripts/test-instruments.mjs && node scripts/test-chopper.mjs && node scripts/test-lyrics-doc.mjs && node scripts/test-lyrics-sync.mjs && node scripts/test-artwork.mjs && node scripts/test-pro-tools.mjs && node scripts/test-ideas.mjs && node scripts/test-theme-contrast.mjs && node scripts/test-presets.mjs && node scripts/test-pitch-worklet-soak.mjs 0.5 && node scripts/test-plugin-templates.mjs && node scripts/test-launch-args.mjs && node scripts/test-identity.mjs && node scripts/test-project-names.mjs && node scripts/test-files.mjs && node scripts/test-protocol-paths.mjs",
     "test:audio": "electron scripts/test-audio-render.cjs",
-    "test:website": "electron scripts/test-website.cjs",
     "test:idle": "node scripts/test-live-idle.mjs",
     "test:recording": "node scripts/test-live-recording.mjs",
     "test:editing": "node scripts/test-editing.mjs",
@@ -67,18 +63,11 @@
     "audit:personal": "node scripts/audit-personal-data.mjs"
   },
   "build": {
-    "appId": "com.slatewave.studio",
+    "appId": "com.velstave.studio",
     "productName": "Velstave",
     "fileAssociations": [
       {
         "ext": "velstave",
-        "name": "Velstave.Project",
-        "description": "Velstave Project",
-        "role": "Editor",
-        "icon": "electron/project-file.ico"
-      },
-      {
-        "ext": "slatewave",
         "name": "Velstave.Project",
         "description": "Velstave Project",
         "role": "Editor",

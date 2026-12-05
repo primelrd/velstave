@@ -25,11 +25,11 @@ function createSpeechModelService({ modelsDir }) {
   return { status };
 }
 
-/** app://slatewave/user-models/... -> a file inside the models folder (never outside it). */
+/** app://velstave/user-models/... -> a file inside the models folder (never outside it). */
 function resolveModelPath(modelsDir, address) {
   try {
     const url = new URL(address);
-    if (url.protocol !== 'app:' || url.hostname !== 'slatewave' || !url.pathname.startsWith('/user-models/')) return null;
+    if (url.protocol !== 'app:' || url.hostname !== 'velstave' || !url.pathname.startsWith('/user-models/')) return null;
     const rel = decodeURIComponent(url.pathname.slice('/user-models/'.length));
     if (rel.includes('\0') || rel.includes('\\')) return null;
     const file = path.resolve(modelsDir, rel);

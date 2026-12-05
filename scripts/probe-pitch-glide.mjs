@@ -2,7 +2,7 @@
 // added from the Plugins tab, its editor opened and closed while playing, key,
 // scale and style changed. Every second it measures how long a trivial page
 // evaluation takes (a frozen page never answers) and the audio scheduler's gaps.
-//   SLATEWAVE_SPEECH=<speech.wav> node scripts/probe-pitch-glide.mjs [exe]
+//   VELSTAVE_SPEECH=<speech.wav> node scripts/probe-pitch-glide.mjs [exe]
 import { readFileSync } from 'node:fs';
 import { openApp, delay, defaultExe } from './lib/desktop-harness.mjs';
 
@@ -12,7 +12,7 @@ const ping = async () => { const t = Date.now(); await Promise.race([evaluate('1
 const log = [];
 try {
   await evaluate(`window.__long = []; new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__long.push(Math.round(e.duration)); }).observe({ type: 'longtask', buffered: true })`);
-  const b64 = readFileSync(process.env.SLATEWAVE_SPEECH).toString('base64');
+  const b64 = readFileSync(process.env.VELSTAVE_SPEECH).toString('base64');
   await evaluate(`(() => { const bytes = Uint8Array.from(atob(${JSON.stringify(b64)}), c => c.charCodeAt(0)); const dt = new DataTransfer(); dt.items.add(new File([bytes], 'voice.wav', { type: 'audio/wav' })); const i = document.querySelector('header input[type="file"]'); i.files = dt.files; i.dispatchEvent(new Event('change', { bubbles: true })); })()`);
   await until(`[...document.querySelectorAll('[role="button"]')].some(el => el.getAttribute('aria-label')?.endsWith(' on voice'))`, 80);
   await evaluate(`(() => { const el = [...document.querySelectorAll('[role="button"]')].find(el => el.getAttribute('aria-label')?.endsWith(' on voice')); el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 })); el.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, button: 0 })); })()`);
@@ -33,7 +33,7 @@ try {
       await evaluate(`(() => { const s = document.querySelector('[data-native-editor="pitch-glide"] select[aria-label="Scale"]'); Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(s, String(${round % 3})); s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
       await evaluate(`[...document.querySelectorAll('[data-native-editor="pitch-glide"] button')].find(b => b.textContent.trim() === '${round % 2 ? 'Robotic' : 'Natural'}')?.click()`);
     }
-    for (let s = 0; s < 2; s++) { await delay(1000); log.push({ step: `play ${round}.${s}`, ping: await ping(), diag: await evaluate(`(() => { const d = window.slatewaveDiagnostics(); return { worst: d.scheduler.worstGapMs, late: d.scheduler.lateWindows, fx: d.tracks.find(t => t.name === 'voice')?.effects, readout: document.querySelector('[data-pitch-readout]')?.textContent }; })()`) }); }
+    for (let s = 0; s < 2; s++) { await delay(1000); log.push({ step: `play ${round}.${s}`, ping: await ping(), diag: await evaluate(`(() => { const d = window.velstaveDiagnostics(); return { worst: d.scheduler.worstGapMs, late: d.scheduler.lateWindows, fx: d.tracks.find(t => t.name === 'voice')?.effects, readout: document.querySelector('[data-pitch-readout]')?.textContent }; })()`) }); }
   }
   const long = await evaluate('window.__long');
   console.log(JSON.stringify({ status: 'done', errors, longTasks: long.length, worstLongTask: Math.max(0, ...long), log }, null, 1));

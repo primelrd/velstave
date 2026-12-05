@@ -22,51 +22,11 @@ const SUPERSEDED = {
   'Party Bathroom': ['91fe863a', '9168d448'],
 };
 
-// The app was called Slatewave before 0.1.0, and its own effects carried that name. A song
-// keeps each effect's name, so older songs get the current names when they open.
-export const LEGACY_EFFECT_NAMES = {
-  'Slatewave Auto-Pan': 'Auto-Pan',
-  'Slatewave Band Control': 'Band Control',
-  'Slatewave Bitcrusher': 'Bitcrusher',
-  'Slatewave Chorus': 'Chorus',
-  'Slatewave Dynamic EQ': 'Dynamic EQ',
-  'Slatewave Flanger': 'Flanger',
-  'Slatewave Formant Shifter': 'Formant Shifter',
-  'Slatewave Hall': 'Hall Reverb',
-  'Slatewave Limiter': 'Limiter',
-  'Slatewave Loudness Meter': 'Loudness Meter',
-  'Slatewave Mix Glue': 'Mix Glue',
-  'Slatewave Noise Gate': 'Noise Gate',
-  'Slatewave Noise Reduction': 'Noise Reduction',
-  'Slatewave Peak Catcher': 'Peak Catcher',
-  'Slatewave Phaser': 'Phaser',
-  'Slatewave Pitch Glide': 'Pitch Glide',
-  'Slatewave Pitch Shifter': 'Pitch Shifter',
-  'Slatewave Plate': 'Plate Reverb',
-  'Slatewave Room': 'Room Reverb',
-  'Slatewave Soft Clipper': 'Soft Clipper',
-  'Slatewave Soft S': 'Soft S',
-  'Slatewave Spatial': 'Spatial',
-  'Slatewave Spectrum EQ': 'Spectrum EQ',
-  'Slatewave Stereo Analyzer': 'Stereo Analyzer',
-  'Slatewave Stereo Delay': 'Stereo Delay',
-  'Slatewave Stereo Widener': 'Stereo Widener',
-  'Slatewave Tape Echo': 'Tape Echo',
-  'Slatewave Tape Saturation': 'Tape Saturation',
-  'Slatewave Transient Shaper': 'Transient Shaper',
-  'Slatewave Tremolo': 'Tremolo',
-  'Slatewave Tuner': 'Tuner',
-  'Slatewave Velvet Level': 'Velvet Level',
-  'Slatewave Vocal Doubler': 'Vocal Doubler',
-  'Slatewave Voice Motion': 'Voice Motion',
-};
-
 /** Upgrade unmodified old copies in place; returns how many were upgraded. */
 export function upgradeBuiltinPlugins(project, { extraKnown = {} } = {}) {
   let upgraded = 0;
   for (const track of project?.tracks || []) {
     for (const inst of [...(track.plugins || []), track.instrument].filter(Boolean)) {
-      if (inst.kind === 'native' && LEGACY_EFFECT_NAMES[inst.name]) { inst.name = LEGACY_EFFECT_NAMES[inst.name]; upgraded++; continue; }
       if (inst.kind !== 'custom' || !inst.def?.code) continue;
       const name = inst.def.name;
       const known = [...(SUPERSEDED[name] || []), ...(extraKnown[name] || [])];

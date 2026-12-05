@@ -11,7 +11,7 @@ import path from 'node:path';
 import { openApp, delay, defaultExe } from './lib/desktop-harness.mjs';
 
 const exe = process.argv[2] || defaultExe;
-const work = mkdtempSync(path.join(tmpdir(), 'slatewave-headers-'));
+const work = mkdtempSync(path.join(tmpdir(), 'velstave-headers-'));
 function tone(seconds, f) {
   const rate = 16000, n = rate * seconds, b = Buffer.alloc(44 + n * 2);
   b.write('RIFF'); b.writeUInt32LE(b.length - 8, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22);

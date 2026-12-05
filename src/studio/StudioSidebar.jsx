@@ -23,7 +23,7 @@ import { lyricsOf, fmtTime } from './lyricsDoc.js';
 import { resolvedLines, activeLine, wordsReached } from './lyricsTiming.js';
 import { ArtworkView, ArtworkEditor } from './Artwork.jsx';
 
-const PREFS = 'slatewave:sidebar';
+const PREFS = 'velstave:sidebar';
 const TABS = [
   ['discover', 'Discover', Compass],
   ['plugins', 'Plugins', Puzzle],
@@ -74,10 +74,10 @@ function SongLyrics({ project, spb, onOpenWriter }) {
   const lines = useMemo(() => resolvedLines(project, doc), [project.lyrics, project.tracks, project.bpm]); // eslint-disable-line react-hooks/exhaustive-deps
   const timed = lines.some((l) => l.at.start != null);
   const { id: current, words: reached } = useLyricPosition(lines, spb);
-  const [showTimes, setShowTimes] = useState(() => localStorage.getItem('slatewave:player-lyric-times') === '1');
-  const [follow, setFollow] = useState(() => localStorage.getItem('slatewave:player-lyric-follow') !== '0');
+  const [showTimes, setShowTimes] = useState(() => localStorage.getItem('velstave:player-lyric-times') === '1');
+  const [follow, setFollow] = useState(() => localStorage.getItem('velstave:player-lyric-follow') !== '0');
   const box = useRef(null);
-  useEffect(() => { localStorage.setItem('slatewave:player-lyric-times', showTimes ? '1' : '0'); localStorage.setItem('slatewave:player-lyric-follow', follow ? '1' : '0'); }, [showTimes, follow]);
+  useEffect(() => { localStorage.setItem('velstave:player-lyric-times', showTimes ? '1' : '0'); localStorage.setItem('velstave:player-lyric-follow', follow ? '1' : '0'); }, [showTimes, follow]);
   useEffect(() => {
     if (!follow || !current) return;
     const el = box.current?.querySelector(`[data-player-line="${current}"]`);
@@ -123,13 +123,13 @@ function Player({ item, onClearItem, project, update, snapshot, notify, onOpenWr
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
   const [duration, setDuration] = useState(0);
-  const [volume, setVolume] = useState(() => Number(localStorage.getItem('slatewave:player-volume') || 0.8));
+  const [volume, setVolume] = useState(() => Number(localStorage.getItem('velstave:player-volume') || 0.8));
   // compact (just the controls), or expanded to show the artwork large or the lyrics
-  const [mode, setMode] = useState(() => { const m = localStorage.getItem('slatewave:player-mode'); return m === 'lyrics' || m === 'artwork' ? m : 'compact'; });
+  const [mode, setMode] = useState(() => { const m = localStorage.getItem('velstave:player-mode'); return m === 'lyrics' || m === 'artwork' ? m : 'compact'; });
   const toggleMode = (m) => setMode((cur) => (cur === m ? 'compact' : m));
   const [editArt, setEditArt] = useState(false);
   const song = useSongClock(project);
-  useEffect(() => localStorage.setItem('slatewave:player-mode', mode), [mode]);
+  useEffect(() => localStorage.setItem('velstave:player-mode', mode), [mode]);
   useEffect(() => {
     const a = audio.current;
     if (!a) return;
@@ -141,7 +141,7 @@ function Player({ item, onClearItem, project, update, snapshot, notify, onOpenWr
   }, [item]);
   useEffect(() => {
     if (audio.current) audio.current.volume = volume;
-    localStorage.setItem('slatewave:player-volume', String(volume));
+    localStorage.setItem('velstave:player-volume', String(volume));
   }, [volume]);
   const fmt = (s) => (Number.isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '0:00');
   const title = item ? item.title : project.name;
@@ -262,7 +262,7 @@ function Plugins({ track, onAdd, onCreate, request }) {
   const [mine, setMine] = useState([]);
   const [flash, setFlash] = useState(false);
   const search = useRef(null);
-  const [favorites, setFavorites] = useState(() => new Set(JSON.parse(localStorage.getItem('slatewave:plugin-favorites') || '[]')));
+  const [favorites, setFavorites] = useState(() => new Set(JSON.parse(localStorage.getItem('velstave:plugin-favorites') || '[]')));
   useEffect(() => { storage.listPlugins().then(setMine).catch(() => setMine([])); }, [request?.n]);
   // "Add plugin" in the effects rack lands here: search ready, the track it adds to lit up
   useEffect(() => {
@@ -275,7 +275,7 @@ function Plugins({ track, onAdd, onCreate, request }) {
   const toggleFav = (name) => setFavorites((f) => {
     const n = new Set(f);
     n.has(name) ? n.delete(name) : n.add(name);
-    localStorage.setItem('slatewave:plugin-favorites', JSON.stringify([...n]));
+    localStorage.setItem('velstave:plugin-favorites', JSON.stringify([...n]));
     return n;
   });
   for (const [, d] of Object.entries(NATIVE_EFFECTS)) { CATEGORIES[d.name] = d.category; DESCRIPTIONS[d.name] = d.description; }
@@ -347,7 +347,7 @@ function Projects({ project, getProject, onRestore, onBranch, onOpenFile, onOpen
   const refresh = () => {
     storage.listVersions(project.id).then(setVersions).catch(() => setVersions([]));
     storage.listProjects().then(setSongs).catch(() => setSongs([]));
-    window.slatewaveDesktop?.files?.recents().then(setRecents).catch(() => {});
+    window.velstaveDesktop?.files?.recents().then(setRecents).catch(() => {});
   };
   useEffect(refresh, [project.id]);
   const checkpoint = async () => {

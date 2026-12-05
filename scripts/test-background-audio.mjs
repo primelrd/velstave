@@ -39,8 +39,8 @@ try {
   result.externalRestores = 0;
   for (let attempt = 0; attempt < 3; attempt++) {
     if (attempt) {
-      await evaluate(`window.slatewaveDesktop.testWindow('minimize')`);
-      await until(`window.slatewaveDiagnostics().scheduler.visibility === 'hidden'`, 50);
+      await evaluate(`window.velstaveDesktop.testWindow('minimize')`);
+      await until(`window.velstaveDiagnostics().scheduler.visibility === 'hidden'`, 50);
       await delay(1000);
     }
     const from = logs.length;
@@ -50,13 +50,13 @@ try {
     await evaluate(`document.querySelector('button[aria-label="Play"]').click()`);
     mark('play');
     // BG_SIMULATE_RESTORE=1 restores the window once mid-measurement, to prove the repeat works
-    if (process.env.BG_SIMULATE_RESTORE && !attempt) setTimeout(() => evaluate(`window.slatewaveDesktop.testWindow('restore')`).catch(() => {}), 5000);
+    if (process.env.BG_SIMULATE_RESTORE && !attempt) setTimeout(() => evaluate(`window.velstaveDesktop.testWindow('restore')`).catch(() => {}), 5000);
     levels = [];
     for (let s = 0; s < 20; s++) {
       await delay(1000);
-      levels.push(await evaluate(`window.slatewaveDiagnostics().masterDb`));
+      levels.push(await evaluate(`window.velstaveDiagnostics().masterDb`));
     }
-    d = await evaluate(`window.slatewaveDiagnostics()`);
+    d = await evaluate(`window.velstaveDiagnostics()`);
     await evaluate(`(document.querySelector('button[aria-label="Pause"]') || document.querySelector('button[aria-label="Stop"]'))?.click()`);
     for (const p of stress.splice(0)) p.kill();
     if (!restoredSince(from)) break;

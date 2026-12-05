@@ -16,7 +16,7 @@ import { packProject } from '../src/studio/projectFile.js';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, 'docs', 'release-materials', 'screenshots');
 mkdirSync(out, { recursive: true });
-const work = mkdtempSync(path.join(tmpdir(), 'slatewave-shots-'));
+const work = mkdtempSync(path.join(tmpdir(), 'velstave-shots-'));
 
 // the screenshot session: an empty project with a few parts a beginner might make
 const p = createProject('My Session');
@@ -56,8 +56,8 @@ try {
   await shot('01-studio-timeline');
   // the start chooser (the automated test profile also stored the test-only song: remove it, a
   // person's Velstave never has it)
-  await evaluate(`(async () => { const db = await new Promise((res) => { const r = indexedDB.open('slatewave-studio'); r.onsuccess = () => res(r.result); }); const all = await new Promise((res) => { const q = db.transaction('projects').objectStore('projects').getAll(); q.onsuccess = () => res(q.result); }); const tx = db.transaction('projects', 'readwrite'); for (const x of all) { const pr = x.data || x; if (pr.name === 'Test fixture') tx.objectStore('projects').delete(x.id || pr.id); } await new Promise((res) => (tx.oncomplete = res)); })()`);
-  await evaluate(`localStorage.removeItem('slatewave:skip-start'); location.reload()`);
+  await evaluate(`(async () => { const db = await new Promise((res) => { const r = indexedDB.open('velstave-studio'); r.onsuccess = () => res(r.result); }); const all = await new Promise((res) => { const q = db.transaction('projects').objectStore('projects').getAll(); q.onsuccess = () => res(q.result); }); const tx = db.transaction('projects', 'readwrite'); for (const x of all) { const pr = x.data || x; if (pr.name === 'Test fixture') tx.objectStore('projects').delete(x.id || pr.id); } await new Promise((res) => (tx.oncomplete = res)); })()`);
+  await evaluate(`localStorage.removeItem('velstave:skip-start'); location.reload()`);
   await until(`!!document.querySelector('[role="dialog"][aria-label="Start"]')`, 150);
   await shot('02-start-chooser');
   await evaluate(`document.querySelector('[role="dialog"][aria-label="Start"] button[aria-label="Close"]').click()`);

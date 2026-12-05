@@ -28,7 +28,7 @@ try {
   await evaluate(`(() => { const b = [...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Effects'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); })()`);
   await evaluate(`(() => { const b = document.querySelector('header button svg.lucide-repeat')?.closest('button'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); })()`);
   await evaluate(`document.querySelector('button[aria-label="Play"]').click()`);
-  await until(`window.slatewaveDiagnostics().tracks.find(t => t.name === 'Sub Bass').effects.every(e => e.endsWith(': ready'))`, 100);
+  await until(`window.velstaveDiagnostics().tracks.find(t => t.name === 'Sub Bass').effects.every(e => e.endsWith(': ready'))`, 100);
 
   // Tuner: a bass note with a cents reading
   await openEditor('tuner');

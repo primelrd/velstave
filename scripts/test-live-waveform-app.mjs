@@ -8,8 +8,8 @@
 // (1.3.5: the canvas was sized once at the start of a take, 64 beats wide, so
 //  the waveform stopped growing after 64 beats while recording carried on.)
 //   node scripts/test-live-waveform-app.mjs [exe]
-//   SLATEWAVE_LONG=1 adds the 3 and 10 minute checkpoints.
-//   SLATEWAVE_BPM / SLATEWAVE_ZOOM_IN pick the tempo and zoom steps (default 240 BPM, 2 zoom-ins).
+//   VELSTAVE_LONG=1 adds the 3 and 10 minute checkpoints.
+//   VELSTAVE_BPM / VELSTAVE_ZOOM_IN pick the tempo and zoom steps (default 240 BPM, 2 zoom-ins).
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -17,10 +17,10 @@ import path from 'node:path';
 import { openApp, delay, defaultExe } from './lib/desktop-harness.mjs';
 
 const exe = process.argv[2] || defaultExe;
-const work = mkdtempSync(path.join(tmpdir(), 'slatewave-livewave-'));
-const checkpoints = [15, 30, 60, ...(process.env.SLATEWAVE_LONG ? [180, 600] : [])];
-const bpm = Number(process.env.SLATEWAVE_BPM || 240);
-const zoomIns = Number(process.env.SLATEWAVE_ZOOM_IN ?? 2);
+const work = mkdtempSync(path.join(tmpdir(), 'velstave-livewave-'));
+const checkpoints = [15, 30, 60, ...(process.env.VELSTAVE_LONG ? [180, 600] : [])];
+const bpm = Number(process.env.VELSTAVE_BPM || 240);
+const zoomIns = Number(process.env.VELSTAVE_ZOOM_IN ?? 2);
 
 // a 4 s tone (220 Hz, swelling) as 16-bit mono WAV for the fake capture device
 const rate = 48000;
@@ -56,7 +56,7 @@ try {
     let right = -1;
     for (let x = cv.width - 1; x >= 0 && right < 0; x--) for (let y = 0; y < cv.height; y++) if (d[(y * cv.width + x) * 4 + 3]) { right = x; break; }
     const spb = 60 / ${bpm};
-    return { takeSec: (parseFloat(box.style.width) / zoom) * spb, paintedSec: ((right + 1) / scale / zoom) * spb, canvasPx: cv.width, scale, buckets: Number(cv.dataset.bars || 0), recording: !!window.slatewaveDiagnostics().recording };
+    return { takeSec: (parseFloat(box.style.width) / zoom) * spb, paintedSec: ((right + 1) / scale / zoom) * spb, canvasPx: cv.width, scale, buckets: Number(cv.dataset.bars || 0), recording: !!window.velstaveDiagnostics().recording };
   })()`);
   for (const at of checkpoints) {
     while (Date.now() - t0 < at * 1000) await delay(250);

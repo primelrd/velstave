@@ -35,7 +35,7 @@ The pitch tools follow one voice or instrument at a time: chords and full mixes 
 - **Where it runs.** The code is compiled into an AudioWorklet, which has no network or file APIs.
 - **Starting points.** Templates include Phone Voice, Empty Big Room, Party Bathroom, Slowed + Reverb, Vinyl / Lo-Fi Cassette, Vocal Tuning, Chorus / Doubler, 8D Spatial Orbit, Walkie-Talkie, Underwater, Stereo Widening and Bass Enhancement.
 - **Instrument plugins** get `params.freq`, `params.gate` and `params.velocity`, with 8 voices.
-- **Saving.** Effects are saved with your songs and can be exported and imported as `.velstave-plugin.json` (legacy `.slatewave-plugin.json` files remain importable).
+- **Saving.** Effects are saved with your songs and can be exported and imported as `.velstave-plugin.json`.
 - **Tests.** `npm run test:plugins` renders every template and checks the output is finite, bounded and fast enough.
 
 ## Plugin files from your computer

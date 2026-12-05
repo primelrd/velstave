@@ -9,8 +9,8 @@ import { useEffect, useState } from 'react';
 export const PANELS = ['editor', 'mixer', 'fx', 'keys', 'lyrics', 'ideas'];
 export const PANEL_NAMES = { editor: 'Editor', mixer: 'Mixer', fx: 'Effects', keys: 'Keys', lyrics: 'Lyrics', ideas: 'Idea Space' };
 const DOCKS = ['bottom', 'side', 'float', 'hidden'];
-const KEY = 'slatewave:workspace';
-const SAVED_KEY = 'slatewave:workspaces';
+const KEY = 'velstave:workspace';
+const SAVED_KEY = 'velstave:workspaces';
 
 const base = (patch = {}) => ({
   version: 1,
@@ -75,11 +75,11 @@ export function writeSavedLayouts(all) {
 
 /** A workspace file: the layout and, optionally, the colours (never anything executable). */
 export function workspaceFile(name, layout, theme) {
-  return JSON.stringify({ format: 'slatewave-workspace', version: 1, name, layout, theme }, null, 2);
+  return JSON.stringify({ format: 'velstave-workspace', version: 1, name, layout, theme }, null, 2);
 }
 export function parseWorkspaceFile(text) {
   const data = JSON.parse(text);
-  if (data?.format !== 'slatewave-workspace') throw new Error('This file is not a Velstave workspace.');
+  if (data?.format !== 'velstave-workspace') throw new Error('This file is not a Velstave workspace.');
   const theme = data.theme && typeof data.theme === 'object' ? {
     themeId: typeof data.theme.themeId === 'string' ? data.theme.themeId.slice(0, 60) : null,
     colors: Object.fromEntries(Object.entries(data.theme.colors || {}).filter(([k, v]) => /^[a-zA-Z0-9]{1,30}$/.test(k) && /^#[0-9a-fA-F]{6}$/.test(String(v)))),

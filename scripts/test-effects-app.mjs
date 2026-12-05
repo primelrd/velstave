@@ -37,8 +37,8 @@ try {
   result.editors = types.length;
   // the audio starts with playback
   await evaluate(`document.querySelector('button[aria-label="Play"]').click()`);
-  await until(`window.slatewaveDiagnostics().tracks.find(t => t.name === 'Keys').effects.every(e => e.endsWith(': ready'))`, 100);
-  const diag = await evaluate(`window.slatewaveDiagnostics().tracks.find(t => t.name === 'Keys').effects`);
+  await until(`window.velstaveDiagnostics().tracks.find(t => t.name === 'Keys').effects.every(e => e.endsWith(': ready'))`, 100);
+  const diag = await evaluate(`window.velstaveDiagnostics().tracks.find(t => t.name === 'Keys').effects`);
   assert.equal(diag.length, types.length, 'all effects on the track');
   assert.ok(diag.every((e) => e.endsWith(': ready')), `every effect running: ${diag.filter((e) => !e.endsWith(': ready'))}`);
   // drag the reverb's sound source: the reflection paths follow it

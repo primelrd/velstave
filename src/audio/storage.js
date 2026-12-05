@@ -2,7 +2,7 @@
 // bytes (imports and recordings) in another, so large audio survives offline.
 import { upgradeBuiltinPlugins } from './builtinUpgrades.js';
 
-const DB_NAME = 'slatewave-studio';
+const DB_NAME = 'velstave-studio';
 const DB_VERSION = 3;
 
 let dbPromise = null;

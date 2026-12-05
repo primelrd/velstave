@@ -19,13 +19,13 @@ export const THEMES = [
   { id: 'citrus-olive', name: 'Citrus & Olive', bg: '#28301C', surface: '#323D25', accent: '#EE6200', highlight: '#EDDA5E', text: '#F7D794' },
   { id: 'daylight-crema', name: 'Daylight', light: true, bg: '#FCF0DA', surface: '#F8EADC', accent: '#EC5B38', highlight: '#B8892D', text: '#2A1A0E' },
   // the original slate-and-teal look, kept for anyone who liked it
-  { id: 'slatewave-classic', name: 'Velstave Classic', bg: '#0C1424', surface: '#111B2E', accent: '#2DD4BF', highlight: '#F5B544', text: '#E7EEF8' },
+  { id: 'velstave-classic', name: 'Velstave Classic', bg: '#0C1424', surface: '#111B2E', accent: '#2DD4BF', highlight: '#F5B544', text: '#E7EEF8' },
 ];
 
 export const DEFAULT_THEME = 'dark-monochrome';
 // the lyric bubbles' default speaker colours: dark ocean navy and muted deep rose
 export const LYRIC_COLORS = ['#1F3A5C', '#7E4257'];
-const KEY = 'slatewave:theme';
+const KEY = 'velstave:theme';
 
 const hex = (h) => {
   const n = parseInt(h.slice(1), 16);
@@ -43,7 +43,7 @@ export const mix = (a, b, t) => {
   return toHex(A.map((v, i) => v + (B[i] - v) * t));
 };
 
-const CUSTOM_KEY = 'slatewave:theme-custom';
+const CUSTOM_KEY = 'velstave:theme-custom';
 /** Every colour the Theme editor offers: [key, label, what it colours]. */
 export const COLOR_SLOTS = [
   ['background', 'Background', 'behind everything'],
@@ -65,7 +65,7 @@ export const COLOR_SLOTS = [
   ['lyric1', 'Lyrics: singer 1', 'bubble colour'],
   ['lyric2', 'Lyrics: singer 2', 'bubble colour'],
 ];
-const MY_THEMES_KEY = 'slatewave:my-themes';
+const MY_THEMES_KEY = 'velstave:my-themes';
 /** Your saved colour sets: { name: { themeId, colors } }. */
 export function myThemes() {
   try { return JSON.parse(localStorage.getItem(MY_THEMES_KEY) || '{}') || {}; } catch { return {}; }
@@ -79,11 +79,11 @@ export function sanitizeColors(c) {
   return Object.fromEntries(Object.entries(c || {}).filter(([k, v]) => keys.has(k) && /^#[0-9a-fA-F]{6}$/.test(String(v))).map(([k, v]) => [k, String(v).toLowerCase()]));
 }
 export function themeFile(name, themeId, colors) {
-  return JSON.stringify({ format: 'slatewave-theme', version: 1, name, themeId, colors: sanitizeColors(colors) }, null, 2);
+  return JSON.stringify({ format: 'velstave-theme', version: 1, name, themeId, colors: sanitizeColors(colors) }, null, 2);
 }
 export function parseThemeFile(text) {
   const d = JSON.parse(text);
-  if (d?.format !== 'slatewave-theme') throw new Error('This file is not a Velstave theme.');
+  if (d?.format !== 'velstave-theme') throw new Error('This file is not a Velstave theme.');
   return { name: String(d.name || 'Imported theme').slice(0, 60), themeId: THEMES.some((t) => t.id === d.themeId) ? d.themeId : DEFAULT_THEME, colors: sanitizeColors(d.colors) };
 }
 /** WCAG contrast ratio of two #rrggbb colours (4.5 is the usual minimum for text). */
@@ -231,8 +231,8 @@ export function loadThemeId() {
   try {
     // 1.2: orange is no longer the default. A song-maker who was simply left on the
     // old default moves to Dark Monochrome once; Warm Amber stays one click away.
-    if (!localStorage.getItem('slatewave:theme-v2')) {
-      localStorage.setItem('slatewave:theme-v2', '1');
+    if (!localStorage.getItem('velstave:theme-v2')) {
+      localStorage.setItem('velstave:theme-v2', '1');
       if (localStorage.getItem(KEY) === 'warm-studio') localStorage.setItem(KEY, DEFAULT_THEME);
     }
     return themeById(localStorage.getItem(KEY)).id;

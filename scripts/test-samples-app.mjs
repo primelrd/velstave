@@ -51,8 +51,8 @@ try {
   const saved = await evaluate(`(async () => {
     document.querySelector('button[title^="Save"]').click();
     await new Promise(r => setTimeout(r, 1200));
-    const db = await new Promise((res, rej) => { const r = indexedDB.open('slatewave-studio'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
-    const p = await new Promise((res, rej) => { const r = db.transaction('projects').objectStore('projects').get(localStorage.getItem('slatewave:last-project')); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+    const db = await new Promise((res, rej) => { const r = indexedDB.open('velstave-studio'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+    const p = await new Promise((res, rej) => { const r = db.transaction('projects').objectStore('projects').get(localStorage.getItem('velstave:last-project')); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
     db.close();
     const pads = p.data.tracks.find(t => t.name === 'four-hits pads');
     const sampler = p.data.tracks.find(t => t.sampler?.name === 'four-hits');

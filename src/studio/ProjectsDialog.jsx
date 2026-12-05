@@ -2,13 +2,13 @@ import { projectFileName } from './projectNames.js';
 import { useEffect, useState } from 'react';
 import { X, FolderOpen, Trash2, Plus, Copy, FileUp, FileDown, HardDrive, Undo2, ChevronRight } from 'lucide-react';
 import { storage, TRASH_DAYS } from '../audio/storage.js';
-import { formatDate } from '../site/locale.js';
+import { formatDate } from './locale.js';
 
 export default function ProjectsDialog({ currentId, onClose, onOpen, onNewBlank, onSaveCopy, fileInfo, desktop, onOpenFile, onSaveFileAs }) {
   const [list, setList] = useState(null);
   const [recents, setRecents] = useState([]);
   useEffect(() => {
-    window.slatewaveDesktop?.files?.recents().then(setRecents).catch(() => setRecents([]));
+    window.velstaveDesktop?.files?.recents().then(setRecents).catch(() => setRecents([]));
   }, []);
   const [usage, setUsage] = useState(null);
   const [trashed, setTrashed] = useState([]);
@@ -44,7 +44,7 @@ export default function ProjectsDialog({ currentId, onClose, onOpen, onNewBlank,
             <HardDrive size={13} /> Project files on this computer
           </div>
           <p className="mb-2 text-xs text-mute">
-            {fileInfo ? <>This song is saved as <span className="font-semibold text-text">{projectFileName(fileInfo)}</span>{fileInfo.path ? <> in <span className="break-all">{fileInfo.path}</span></> : null}. Save (Ctrl+S) updates .velstave files. For legacy projects it asks where to save a new .velstave copy, leaving the original intact.</> : 'A .velstave file holds the whole song, including every imported and recorded sound, so you can back it up or move it to another computer.'}
+            {fileInfo ? <>This song is saved as <span className="font-semibold text-text">{projectFileName(fileInfo)}</span>{fileInfo.path ? <> in <span className="break-all">{fileInfo.path}</span></> : null}. Save (Ctrl+S) updates .velstave files.</> : 'A .velstave file holds the whole song, including every imported and recorded sound, so you can back it up or move it to another computer.'}
           </p>
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={() => onOpenFile()} className="inline-flex items-center gap-1.5 rounded-md border border-line px-3 py-1.5 text-xs font-semibold text-text hover:border-teal"><FileUp size={14} /> Open project file… <kbd className="text-[10px] text-dim">Ctrl+O</kbd></button>
@@ -57,13 +57,13 @@ export default function ProjectsDialog({ currentId, onClose, onOpen, onNewBlank,
                   <button type="button" disabled={!r.exists} onClick={() => onOpenFile(r.path)} title={r.path} className="min-w-0 flex-1 truncate rounded px-2 py-1 text-left text-text hover:bg-panel-2 disabled:text-dim">
                     {projectFileName(r)} {!r.exists && <span className="text-rec">(moved or deleted)</span>}
                   </button>
-                  <button type="button" aria-label={`Remove ${r.name} from recent files`} title="Remove from this list (the file stays where it is)" onClick={async () => setRecents(await window.slatewaveDesktop.files.forgetRecent(r.path).then(() => window.slatewaveDesktop.files.recents()))} className="rounded p-1 text-mute hover:text-text"><X size={12} /></button>
-                  {r.exists && window.slatewaveDesktop.files.trash && (
+                  <button type="button" aria-label={`Remove ${r.name} from recent files`} title="Remove from this list (the file stays where it is)" onClick={async () => setRecents(await window.velstaveDesktop.files.forgetRecent(r.path).then(() => window.velstaveDesktop.files.recents()))} className="rounded p-1 text-mute hover:text-text"><X size={12} /></button>
+                  {r.exists && window.velstaveDesktop.files.trash && (
                     <button type="button" aria-label={`Move ${r.name} to the Recycle Bin`} title="Move the file to the Recycle Bin (asks first)" onClick={async () => {
                       try {
-                        const res = await window.slatewaveDesktop.files.trash(r.path);
+                        const res = await window.velstaveDesktop.files.trash(r.path);
                         if (res?.moved) setNote(`${projectFileName(r)} was moved to the Recycle Bin. You can restore it from there.`);
-                        setRecents(await window.slatewaveDesktop.files.recents());
+                        setRecents(await window.velstaveDesktop.files.recents());
                       } catch (err) { setNote(err.message); }
                     }} className="rounded p-1 text-mute hover:text-rec"><Trash2 size={12} /></button>
                   )}

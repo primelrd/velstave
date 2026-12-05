@@ -1,9 +1,9 @@
-// The region format used for dates and numbers across the site and studio
-// (saved-song dates, storage sizes). "Browser language" follows the browser.
-const KEY = 'slatewave:locale';
+// The region format used for dates and numbers in the studio
+// (saved-song dates, storage sizes). The default follows the system language.
+const KEY = 'velstave:locale';
 
 export const LOCALES = [
-  ['', 'Browser language'],
+  ['', 'System language'],
   ['en-US', 'English (US)'],
   ['en-GB', 'English (UK)'],
   ['de-DE', 'Deutsch'],
@@ -28,7 +28,7 @@ export function getLocale() {
 export function setLocaleSetting(code) {
   localStorage.setItem(KEY, code);
   document.documentElement.lang = (code || navigator.language || 'en').split('-')[0];
-  window.dispatchEvent(new Event('slatewave:locale'));
+  window.dispatchEvent(new Event('velstave:locale'));
 }
 
 export const formatDate = (ts, withTime = false) =>

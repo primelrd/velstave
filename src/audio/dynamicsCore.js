@@ -67,7 +67,7 @@ class VelstaveDynamics extends AudioWorkletProcessor {
     return true;
   }
 }
-registerProcessor('slatewave-dynamics', VelstaveDynamics);
+registerProcessor('velstave-dynamics', VelstaveDynamics);
 
 // Velvet Level: a leveller whose ratio rises with level (gentle near the threshold,
 // firmer the harder it is pushed), with a slow, two-stage release and a warm,
@@ -120,11 +120,11 @@ class VelstaveVelvet extends AudioWorkletProcessor {
     return true;
   }
 }
-registerProcessor('slatewave-velvet', VelstaveVelvet);
+registerProcessor('velstave-velvet', VelstaveVelvet);
 `;
 export const DYNAMICS_SOURCE = DYNAMICS; // for tests
 const dynamicsReady = new WeakMap();
-export async function dynamicsNode(ctx, processor = 'slatewave-dynamics') {
+export async function dynamicsNode(ctx, processor = 'velstave-dynamics') {
   if (!dynamicsReady.has(ctx)) {
     const url = URL.createObjectURL(new Blob([DYNAMICS], { type: 'text/javascript' }));
     dynamicsReady.set(ctx, ctx.audioWorklet.addModule(url).finally(() => URL.revokeObjectURL(url)));

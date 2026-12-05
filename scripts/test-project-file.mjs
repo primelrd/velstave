@@ -1,4 +1,4 @@
-// .slatewave project file: round trip with embedded audio, and clean refusal of
+// .velstave project file: round trip with embedded audio, and clean refusal of
 // damaged, truncated, foreign and newer-version files.
 import assert from 'node:assert/strict';
 import { packProject, unpackProject, audioIdsOf, pluginAssetIdsOf, MAGIC } from '../src/studio/projectFile.js';
@@ -39,7 +39,7 @@ assert.deepEqual(partial.missing.sort(), ['asset_drive', 'aud_vox']);
 
 const rejects = (data, pattern, label) => assert.throws(() => unpackProject(data), pattern, label);
 rejects(new Uint8Array(3), /not saved by Velstave/, 'tiny file');
-rejects(new TextEncoder().encode('{"format":"slatewave-project"}'), /not saved by Velstave/, 'plain JSON');
+rejects(new TextEncoder().encode('{"format":"velstave-project"}'), /not saved by Velstave/, 'plain JSON');
 rejects(bytes.slice(0, bytes.length - 10), /cut short/, 'truncated audio');
 rejects(bytes.slice(0, MAGIC.length + 30), /cut short or damaged/, 'truncated header');
 const corrupt = bytes.slice(); corrupt[MAGIC.length + 4 + 2] = 0xff;

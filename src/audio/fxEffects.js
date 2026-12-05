@@ -33,7 +33,7 @@ function worklet(processor, options, def, map, extra = {}) {
   };
 }
 
-const reverb = (kind, name, description, d, presets) => worklet('slatewave-reverb', { kind }, {
+const reverb = (kind, name, description, d, presets) => worklet('velstave-reverb', { kind }, {
   name, category: 'Reverb', description, presets,
   params: [
     P('size', 'Size', 0, 1, d.size), P('decay', 'Decay s', 0.2, kind === 1 ? 12 : 6, d.decay, 0.05), P('damping', 'Damping', 0, 0.95, d.damping),
@@ -42,11 +42,11 @@ const reverb = (kind, name, description, d, presets) => worklet('slatewave-rever
   ],
 }, (p) => p);
 
-const mod = (mode, name, description, params, presets) => worklet('slatewave-mod', { mode }, { name, category: 'Modulation', description, params, presets }, (p) => ({
+const mod = (mode, name, description, params, presets) => worklet('velstave-mod', { mode }, { name, category: 'Modulation', description, params, presets }, (p) => ({
   rate: p.rate ?? 1, depth: p.depth ?? 0.5, feedback: p.feedback ?? 0, delay: p.delay ?? 12, spread: p.spread ?? 0.5, shape: p.shape ?? 0, mix: p.mix ?? 0.5,
 }));
 
-const echo = (kind, name, description, params, presets) => worklet('slatewave-echo', { kind }, { name, category: 'Delay', description, params, presets }, (p) => ({
+const echo = (kind, name, description, params, presets) => worklet('velstave-echo', { kind }, { name, category: 'Delay', description, params, presets }, (p) => ({
   timeL: p.timeL, timeR: p.timeR, feedback: p.feedback, pingpong: p.pingpong ?? 0, lowcut: p.lowcut, highcut: p.highcut, wow: p.wow ?? 0, flutter: p.flutter ?? 0, drive: p.drive ?? 0, mix: p.mix,
 }));
 
@@ -71,30 +71,30 @@ export const FX_EFFECTS = {
   phaser: mod('phaser', 'Phaser', 'Six all-pass stages swept by an LFO: moving notches that swirl.', [P('rate', 'Rate Hz', 0.02, 5, 0.4), P('depth', 'Depth', 0, 1, 0.7), P('feedback', 'Feedback', -0.9, 0.9, 0.4), P('spread', 'Stereo spread', 0, 1, 0.3), P('mix', 'Mix', 0, 1, 0.6)], { 'Slow Swirl': { rate: 0.15, depth: 0.8, feedback: 0.6 } }),
   tremolo: mod('tremolo', 'Tremolo', 'The level rises and falls with the LFO.', [P('rate', 'Rate Hz', 0.1, 15, 4), P('depth', 'Depth', 0, 1, 0.6), P('shape', 'Shape (sine to triangle)', 0, 1, 0), P('spread', 'Stereo spread', 0, 1, 0), P('mix', 'Mix', 0, 1, 1)], { 'Surf Guitar': { rate: 6, depth: 0.7 }, 'Slow Pulse': { rate: 1.5, depth: 0.5 } }),
   'auto-pan': mod('autopan', 'Auto-Pan', 'The sound travels left and right with the LFO.', [P('rate', 'Rate Hz', 0.05, 10, 0.5), P('depth', 'Width', 0, 1, 0.8), P('shape', 'Shape (sine to triangle)', 0, 1, 0), P('mix', 'Mix', 0, 1, 1)], { 'Slow Drift': { rate: 0.15, depth: 0.6 } }),
-  'tape-saturation': worklet('slatewave-shape', { mode: 'tape' }, {
+  'tape-saturation': worklet('velstave-shape', { mode: 'tape' }, {
     name: 'Tape Saturation', category: 'Saturation', description: 'Warm, rounded saturation with a touch of tape asymmetry and a softened top end.',
     params: [P('drive', 'Drive', 0, 1, 0.4), P('bias', 'Bias (asymmetry)', 0, 1, 0.3), P('tone', 'Tone Hz', 2000, 20000, 14000, 10), P('output', 'Output dB', -18, 6, 0, 0.1), P('mix', 'Mix', 0, 1, 1)],
     presets: { 'Gentle Glue': { drive: 0.25, bias: 0.2, tone: 16000 }, 'Lo-Fi Cassette': { drive: 0.7, bias: 0.5, tone: 6000, output: -2 } },
   }, (p) => ({ drive: p.drive, a: p.bias, b: 0, tone: p.tone, output: p.output, mix: p.mix, bits: 16, down: 1 })),
-  'soft-clipper': worklet('slatewave-shape', { mode: 'clip' }, {
+  'soft-clipper': worklet('velstave-shape', { mode: 'clip' }, {
     name: 'Soft Clipper', category: 'Saturation', description: 'Rounds off peaks above a ceiling instead of letting them hit hard: louder drums and bass without harsh clipping.',
     params: [P('drive', 'Drive', 0, 1, 0.2), P('ceiling', 'Ceiling dB', -24, 0, -3, 0.1), P('softness', 'Softness', 0, 1, 0.4), P('output', 'Output dB', -18, 6, 0, 0.1), P('mix', 'Mix', 0, 1, 1)],
   }, (p) => ({ drive: p.drive, a: 10 ** (p.ceiling / 20), b: p.softness, tone: 20000, output: p.output, mix: p.mix, bits: 16, down: 1 })),
-  bitcrusher: worklet('slatewave-shape', { mode: 'crush' }, {
+  bitcrusher: worklet('velstave-shape', { mode: 'crush' }, {
     name: 'Bitcrusher', category: 'Saturation', description: 'Fewer bits and a lower sample rate: from subtle grit to 8-bit game sounds.',
     params: [P('bits', 'Bits', 1, 16, 8, 1), P('down', 'Rate divide', 1, 40, 4, 1), P('drive', 'Drive', 0, 1, 0), P('output', 'Output dB', -18, 6, 0, 0.1), P('mix', 'Mix', 0, 1, 1)],
     presets: { 'Retro Console': { bits: 6, down: 8 }, 'Subtle Grit': { bits: 12, down: 2, mix: 0.5 } },
   }, (p) => ({ bits: p.bits, down: p.down, drive: p.drive, output: p.output, mix: p.mix, a: 0, b: 0, tone: 20000 })),
-  'transient-shaper': worklet('slatewave-transient', {}, {
+  'transient-shaper': worklet('velstave-transient', {}, {
     name: 'Transient Shaper', category: 'Dynamics', description: 'More or less punch on each hit (attack), and more or less ring after it (sustain), whatever the level.',
     params: [P('attack', 'Attack %', -100, 100, 30, 1), P('sustain', 'Sustain %', -100, 100, 0, 1), P('output', 'Output dB', -12, 12, 0, 0.1)],
     presets: { 'Punchy Drums': { attack: 60, sustain: -20 }, 'Tighten Room': { attack: 10, sustain: -60 } },
   }, (p) => p),
-  'noise-gate': worklet('slatewave-gate', {}, {
+  'noise-gate': worklet('velstave-gate', {}, {
     name: 'Noise Gate', category: 'Dynamics', description: 'Closes when the sound falls below the threshold, so hum and room noise between phrases go quiet.',
     params: [P('threshold', 'Threshold dB', -80, 0, -45, 0.5), P('range', 'Range dB', 0, 80, 40, 1), P('attack', 'Attack ms', 0.1, 50, 1, 0.1), P('hold', 'Hold ms', 0, 500, 40, 1), P('release', 'Release ms', 5, 1000, 120, 1), P('hpf', 'Sidechain HPF Hz', 0, 500, 0, 5)],
   }, (p) => p),
-  'noise-reduction': worklet('slatewave-denoise', {}, {
+  'noise-reduction': worklet('velstave-denoise', {}, {
     name: 'Noise Reduction', category: 'Repair', description: 'Learns what the background noise sounds like (play a few seconds of noise alone with Learn on), then turns it down in every frequency band where it covers the sound.',
     params: [P('reduction', 'Reduction dB', 0, 40, 18, 0.5), P('sensitivity', 'Sensitivity dB', -10, 10, 0, 0.5), P('learn', 'Learn', 0, 1, 0, 1)],
   }, (p) => p, {
@@ -106,12 +106,12 @@ export const FX_EFFECTS = {
       if (inst?.noiseProfile && fx.sentProfile !== inst.noiseProfile) { fx.node.port.postMessage({ noise: inst.noiseProfile }); fx.sentProfile = inst.noiseProfile; }
     },
   }),
-  'master-limiter': worklet('slatewave-limiter', {}, {
+  'master-limiter': worklet('velstave-limiter', {}, {
     name: 'Limiter', category: 'Mastering', description: 'Look-ahead peak limiter: nothing gets past the ceiling, and the gain comes down just before each peak instead of after it.',
     params: [P('input', 'Input gain dB', 0, 24, 0, 0.1), P('ceiling', 'Ceiling dB', -12, 0, -1, 0.1), P('release', 'Release ms', 5, 1000, 80, 1)],
     presets: { 'Transparent': { input: 2, ceiling: -1, release: 120 }, 'Loud Master': { input: 8, ceiling: -0.8, release: 60 } },
   }, (p) => p, { latency: (sr) => Math.round(sr * 0.005) / sr }),
-  'loudness-meter': worklet('slatewave-loudness', {}, {
+  'loudness-meter': worklet('velstave-loudness', {}, {
     name: 'Loudness Meter', category: 'Mastering', description: 'Measures loudness as streaming services do (LUFS, BS.1770): momentary, short-term and integrated. It does not change the sound.',
     params: [P('target', 'Target LUFS', -24, -6, -14, 0.5)],
   }, () => ({})),

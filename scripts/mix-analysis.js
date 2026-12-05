@@ -1,4 +1,4 @@
-// Browser side of scripts/mix-report.cjs: renders a .slatewave project with the
+// Browser side of scripts/mix-report.cjs: renders a .velstave project with the
 // studio's own offline renderer, the whole mix and each track solo, 12 dB down so
 // the master limiter stays out of the measurement, and reports levels.
 import { unpackProject } from '../src/studio/projectFile.js';

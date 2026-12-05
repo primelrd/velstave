@@ -6,15 +6,8 @@ What Velstave doesn't do yet, or does only partly.
 
 - **Windows only.** Only the Windows build has been tested. macOS and Linux targets are configured but unverified.
 - **Unsigned installer.** It isn't code-signed, so Windows SmartScreen may ask you to confirm.
-- **Not tested on a clean computer.** Install, update and uninstall were tested on the development computer with a separately named test build (registration, double-click opening, upgrade from the earlier name, repair, uninstall). They haven't been tested on a fresh Windows installation.
-- **Default program.** If Windows already has another program set for either project extension, it keeps that choice. Choose Velstave once with Open with → Always.
-- **Earlier name in a few places.** After an update from a build released under the earlier name:
-  - the install folder keeps its old name;
-  - the data folder keeps its old name;
-  - old project files keep their `.slatewave` extension until you save a new `.velstave` copy.
-
-  See [docs/MIGRATION.md](docs/MIGRATION.md).
-- **Desktop shortcut after an update (not tested).** The renamed Start menu shortcut was tested. The desktop shortcut wasn't: if an old "Slatewave Studio" icon remains on the desktop, delete it and use the Velstave one.
+- **Not tested on a clean computer.** Install, update and uninstall were tested on the development computer with a separately named test build (registration, double-click opening, repair, uninstall). They haven't been tested on a fresh Windows installation.
+- **Default program.** If Windows already has another program set for the project extension, it keeps that choice. Choose Velstave once with Open with → Always.
 
 ## Timeline
 

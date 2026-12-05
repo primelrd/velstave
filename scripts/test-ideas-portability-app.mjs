@@ -35,7 +35,7 @@ let fileA;
     await clickIn(ev, `document.querySelector('[data-idea-space]')`, 'New idea from the song');
     await until(`document.querySelector('[data-active-idea="Idea 1"]')`, 30);
     await setBpm(ev, mainBpm + 30);
-    await until(`window.slatewaveDiagnostics && Number(document.querySelector('input[aria-label="BPM"]').value) === ${mainBpm + 30}`, 30);
+    await until(`window.velstaveDiagnostics && Number(document.querySelector('input[aria-label="BPM"]').value) === ${mainBpm + 30}`, 30);
     await ev(`(() => { const i = document.querySelectorAll('input[aria-label="Track name"]')[0]; i.focus(); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, 'Idea drums'); i.dispatchEvent(new Event('input', { bubbles: true })); i.blur(); })()`);
     await until(`document.querySelectorAll('input[aria-label="Track name"]')[0].value === 'Idea drums'`, 30);
     // back to the main song: untouched
@@ -79,15 +79,15 @@ let fileA;
       await delay(150);
     }
     await ev(`document.querySelector('button[aria-label="Play"]').click()`);
-    await until(`window.slatewaveDiagnostics().tracks.find(t => t.name === 'Keys').wiredOrder.length >= 3`, 100);
-    result.effectOrder = await ev(`window.slatewaveDiagnostics().tracks.find(t => t.name === 'Keys').wiredOrder`);
+    await until(`window.velstaveDiagnostics().tracks.find(t => t.name === 'Keys').wiredOrder.length >= 3`, 100);
+    result.effectOrder = await ev(`window.velstaveDiagnostics().tracks.find(t => t.name === 'Keys').wiredOrder`);
     await ev(`(document.querySelector('button[aria-label="Pause"]') || document.querySelector('button[aria-label="Stop"]'))?.click()`);
     // save as a file
     await ev(`document.querySelector('button[title^="Save"]').click()`);
     for (let i = 0; i < 80 && !readdirSync(dialogs).some((n) => n.endsWith('.velstave')); i++) await delay(100);
     await delay(800);
     fileA = path.join(dialogs, readdirSync(dialogs).find((n) => n.endsWith('.velstave')));
-    const carry = path.join(mkdtempSync(path.join(tmpdir(), 'slatewave-carry-')), 'carried.velstave');
+    const carry = path.join(mkdtempSync(path.join(tmpdir(), 'velstave-carry-')), 'carried.velstave');
     copyFileSync(fileA, carry);
     fileA = carry;
     assert.deepEqual(errors, [], 'no renderer errors on A');
@@ -117,8 +117,8 @@ let fileA;
     await until(`document.querySelectorAll('[data-player-line]').length === 2`, 30);
     // effect order
     await ev(`document.querySelector('button[aria-label="Play"]').click()`);
-    await until(`window.slatewaveDiagnostics().tracks.find(t => t.name === 'Keys').wiredOrder.length >= 3`, 100);
-    assert.deepEqual(await ev(`window.slatewaveDiagnostics().tracks.find(t => t.name === 'Keys').wiredOrder`), result.effectOrder, 'effect order');
+    await until(`window.velstaveDiagnostics().tracks.find(t => t.name === 'Keys').wiredOrder.length >= 3`, 100);
+    assert.deepEqual(await ev(`window.velstaveDiagnostics().tracks.find(t => t.name === 'Keys').wiredOrder`), result.effectOrder, 'effect order');
     await ev(`(document.querySelector('button[aria-label="Pause"]') || document.querySelector('button[aria-label="Stop"]'))?.click()`);
     // the idea, with its own tempo and track
     await ev(`document.querySelector('button[aria-label="Idea Space"]').click()`);

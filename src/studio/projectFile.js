@@ -1,16 +1,16 @@
-// The .velstave project file (also reads legacy .slatewave files): one self-contained file holding the project
+// The .velstave project file: one self-contained file holding the project
 // document plus every imported or recorded sound and local plugin file it uses,
 // so a song opens on any computer (or a fresh install) without losing audio.
 //
-// Layout: "SLATEWAVE-PROJECT\n" · u32 LE header length · UTF-8 JSON header ·
+// Layout: "VELSTAVE-PROJECT\n" · u32 LE header length · UTF-8 JSON header ·
 // the audio/plugin bytes back to back (offsets in the header's `files`).
 import { upgradeBuiltinPlugins } from '../audio/builtinUpgrades.js';
 import { sanitizeArtwork } from './artwork.js';
 import { allTrackLists, validateIdeas } from './ideas.js';
 import { sanitizeLyricStyle, sanitizeLyricsHeader } from './lyricsDoc.js';
 
-export const MAGIC ='SLATEWAVE-PROJECT\n';
-export const FORMAT = 'slatewave-project';
+export const MAGIC ='VELSTAVE-PROJECT\n';
+export const FORMAT = 'velstave-project';
 export const FILE_VERSION = 1;
 const MAX_HEADER = 64 * 1024 * 1024;
 

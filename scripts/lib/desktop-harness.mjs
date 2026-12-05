@@ -9,29 +9,29 @@ import { createServer } from 'node:net';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-// SLATEWAVE_DEV=1 runs the freshly built studio (npm run build:studio) in the
+// VELSTAVE_DEV=1 runs the freshly built studio (npm run build:studio) in the
 // project's own Electron instead of the packaged app: quicker while working
-export const defaultExe = process.env.SLATEWAVE_DEV ? path.join(root, 'node_modules', 'electron', 'dist', 'electron.exe') : path.join(root, 'release', 'win-unpacked', 'Velstave.exe');
+export const defaultExe = process.env.VELSTAVE_DEV ? path.join(root, 'node_modules', 'electron', 'dist', 'electron.exe') : path.join(root, 'release', 'win-unpacked', 'Velstave.exe');
 export const delay = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // `work`: reuse a folder (its profile) across launches, to test what survives a restart; the caller removes it
-export async function openApp({ exe = defaultExe, offline = true, skipSetup = true, minimized = false, models = null, visible = !!process.env.SLATEWAVE_VISIBLE, work: keep = null, extraArgs = [] } = {}) {
-  const work = keep || mkdtempSync(path.join(tmpdir(), 'slatewave-harness-'));
+export async function openApp({ exe = defaultExe, offline = true, skipSetup = true, minimized = false, models = null, visible = !!process.env.VELSTAVE_VISIBLE, work: keep = null, extraArgs = [] } = {}) {
+  const work = keep || mkdtempSync(path.join(tmpdir(), 'velstave-harness-'));
   const profile = path.join(work, 'profile');
   const dialogs = path.join(work, 'files');
   mkdirSync(dialogs, { recursive: true });
   const port = await new Promise((resolve) => { const s = createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => resolve(p)); }); });
   const env = { ...process.env };
   delete env.ELECTRON_RUN_AS_NODE;
-  const child = spawn(exe, [...(exe.endsWith('electron.exe') ? [root] : []), '--slatewave-smoke-test', `--user-data-dir=${profile}`, `--slatewave-test-dialog-dir=${dialogs}`, `--remote-debugging-port=${port}`, '--remote-allow-origins=http://localhost', ...(minimized ? ['--slatewave-test-minimized'] : []), ...(visible ? ['--slatewave-test-visible'] : []), ...(models ? [`--slatewave-test-models=${models}`] : []), ...extraArgs], { env, windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] });
+  const child = spawn(exe, [...(exe.endsWith('electron.exe') ? [root] : []), '--velstave-smoke-test', `--user-data-dir=${profile}`, `--velstave-test-dialog-dir=${dialogs}`, `--remote-debugging-port=${port}`, '--remote-allow-origins=http://localhost', ...(minimized ? ['--velstave-test-minimized'] : []), ...(visible ? ['--velstave-test-visible'] : []), ...(models ? [`--velstave-test-models=${models}`] : []), ...extraArgs], { env, windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] });
   // what the app reports in smoke-test mode (lifecycle, window-state changes and their sources), with the time since start
   const logs = [];
   const t0 = Date.now();
   let partial = '';
-  child.stdout.on('data', (b) => { const lines = (partial + b.toString()).split(/\r?\n/); partial = lines.pop(); for (const l of lines) if (l.startsWith('slatewave:')) logs.push(`${Date.now() - t0}ms ${l}`); });
+  child.stdout.on('data', (b) => { const lines = (partial + b.toString()).split(/\r?\n/); partial = lines.pop(); for (const l of lines) if (l.startsWith('velstave:')) logs.push(`${Date.now() - t0}ms ${l}`); });
   let target;
   for (let i = 0; i < 150 && !target; i++) {
-    try { target = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === 'page' && t.url.startsWith('app://slatewave/')); } catch { /* starting */ }
+    try { target = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === 'page' && t.url.startsWith('app://velstave/')); } catch { /* starting */ }
     if (!target) await delay(100);
   }
   if (!target) throw new Error('Velstave did not start');
@@ -70,7 +70,7 @@ export async function openApp({ exe = defaultExe, offline = true, skipSetup = tr
   if (offline) await command('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
   if (skipSetup) {
     await until(`location.protocol === 'app:' && document.readyState !== 'loading'`);
-    await evaluate(`localStorage.setItem('slatewave:setup-done', '1'); localStorage.setItem('slatewave:lang', 'en'); localStorage.setItem('slatewave:skip-start', '1')`);
+    await evaluate(`localStorage.setItem('velstave:setup-done', '1'); localStorage.setItem('velstave:lang', 'en'); localStorage.setItem('velstave:skip-start', '1')`);
     await command('Page.reload', { ignoreCache: true });
     await until(`document.querySelector('button[aria-label="Play"]')`);
   }

@@ -1,10 +1,6 @@
-// Writes the publishable source of Velstave into a new folder, without this repository's
-// history (its commits carry the development environment's names and addresses) and without
-// internal material: the archive of development notes and old demos, research and audit
-// working papers, owner-specific test scripts. Also writes the release manifest: every file
-// published (size and SHA-256) and every tracked file left out, with the reason.
-//   node scripts/make-public-export.mjs <new folder> [--manifest docs/handoff/RELEASE_MANIFEST.md]
-// The folder gets no git history; the publisher starts it (see docs/handoff).
+// Writes the tracked desktop source into a new folder and records file sizes and SHA-256.
+// Build output, dependencies, personal recordings and development-tool records are excluded.
+//   node scripts/make-public-export.mjs <new folder> [--manifest <file.md>]
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -83,9 +79,6 @@ These are kept out by \`.gitignore\`, and so are neither tracked nor published:
 - the downloaded speech model (\`vendor-models/\`);
 - the development environment's own records.
 
-## History
-
-The export has **no git history**. This repository's 129+ commits carry the development computer's account name and e-mail address in their author fields, and refer to the development tools in their messages. The history has never been pushed anywhere (there is no remote). It stays private; nothing was rewritten.
 `;
   const manifestPath = path.resolve(root, manifestArg);
   mkdirSync(path.dirname(manifestPath), { recursive: true });

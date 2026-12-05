@@ -136,7 +136,7 @@ class VelstavePitch extends AudioWorkletProcessor {
     return true;
   }
 }
-registerProcessor('slatewave-pitch', VelstavePitch);
+registerProcessor('velstave-pitch', VelstavePitch);
 `;
 
 /** The worklet module: the shared engine class plus the processor. */
@@ -150,7 +150,7 @@ async function pitchNode(ctx, mode) {
     ready.set(ctx, ctx.audioWorklet.addModule(url).finally(() => URL.revokeObjectURL(url)));
   }
   await ready.get(ctx);
-  const node = new AudioWorkletNode(ctx, 'slatewave-pitch', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], processorOptions: { mode } });
+  const node = new AudioWorkletNode(ctx, 'velstave-pitch', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], processorOptions: { mode } });
   // what the editor draws: the last report plus a short history
   const live = { voiced: false, history: [] };
   node.port.onmessage = ({ data }) => {

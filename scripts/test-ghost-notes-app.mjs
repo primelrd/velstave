@@ -18,7 +18,7 @@ try {
   await evaluate(`[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Ghosts').click()`);
   await until(`document.querySelectorAll('[data-ghost-note]').length === 0`, 20);
   assert.equal(await evaluate(`document.querySelectorAll('[aria-label="MIDI note grid"] [data-note-id]').length`), own, 'own notes unchanged');
-  assert.equal(await evaluate(`JSON.parse(localStorage.getItem('slatewave:edit') || '{}').ghostNotes`), false, 'choice remembered');
+  assert.equal(await evaluate(`JSON.parse(localStorage.getItem('velstave:edit') || '{}').ghostNotes`), false, 'choice remembered');
   assert.deepEqual(errors, [], 'no renderer errors');
   console.log(JSON.stringify({ status: 'pass', ghostTracks: ghosts, ownNotes: own }, null, 2));
 } finally {

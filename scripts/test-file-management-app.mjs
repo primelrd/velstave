@@ -75,7 +75,7 @@ try {
   await until(`document.querySelector('[data-trashed-song="${victim}"]')`, 30);
   await evaluate(`document.querySelector('button[aria-label="Delete ${victim} forever"]').click()`);
   await until(`!document.querySelector('[aria-label="Recently deleted"]')`, 30);
-  const stillThere = await evaluate(`(async () => { const db = await new Promise((res, rej) => { const r = indexedDB.open('slatewave-studio'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); const all = await new Promise((res) => { const r = db.transaction('projects').objectStore('projects').getAll(); r.onsuccess = () => res(r.result); }); db.close(); return all.map(p => p.name); })()`);
+  const stillThere = await evaluate(`(async () => { const db = await new Promise((res, rej) => { const r = indexedDB.open('velstave-studio'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); const all = await new Promise((res) => { const r = db.transaction('projects').objectStore('projects').getAll(); r.onsuccess = () => res(r.result); }); db.close(); return all.map(p => p.name); })()`);
   assert.ok(!stillThere.includes(victim), `deleted for good: ${stillThere}`);
   result.deleteForever = true;
   result.firstListed = firstName;

@@ -11,9 +11,9 @@ export default function ExportDialog({ project, onClose, onExport, busy }) {
   const [rate, setRate] = useState(44100);
   const [tail, setTail] = useState(2.5);
   const [name, setName] = useState(project.name || 'mixdown');
-  const [format, setFormat] = useState(() => (localStorage.getItem('slatewave:export-format') === 'mp3' ? 'mp3' : 'wav'));
-  const [kbps, setKbps] = useState(() => Number(localStorage.getItem('slatewave:export-kbps')) || 320);
-  useEffect(() => { localStorage.setItem('slatewave:export-format', format); localStorage.setItem('slatewave:export-kbps', String(kbps)); }, [format, kbps]);
+  const [format, setFormat] = useState(() => (localStorage.getItem('velstave:export-format') === 'mp3' ? 'mp3' : 'wav'));
+  const [kbps, setKbps] = useState(() => Number(localStorage.getItem('velstave:export-kbps')) || 320);
+  useEffect(() => { localStorage.setItem('velstave:export-format', format); localStorage.setItem('velstave:export-kbps', String(kbps)); }, [format, kbps]);
   const spb = 60 / project.bpm;
   const seconds = range === 'song' ? end * spb : (project.loop.end - project.loop.start) * spb;
   useEffect(() => {
@@ -87,7 +87,7 @@ export default function ExportDialog({ project, onClose, onExport, busy }) {
             className="inline-flex items-center gap-2 rounded-md bg-teal px-4 py-2 text-sm font-semibold text-ink hover:bg-teal-strong disabled:opacity-50"
           >
             {busy ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
-            {busy ? 'Rendering…' : seconds <= 0 ? 'Nothing to export yet' : window.slatewaveDesktop?.files ? 'Render and save…' : 'Render and download'}
+            {busy ? 'Rendering…' : seconds <= 0 ? 'Nothing to export yet' : window.velstaveDesktop?.files ? 'Render and save…' : 'Render and download'}
           </button>
         </div>
       </div>

@@ -2,7 +2,7 @@
 // right-click does, and which tool the piano roll starts with.
 import { useEffect, useState } from 'react';
 
-const KEY = 'slatewave:edit';
+const KEY = 'velstave:edit';
 const DEFAULTS = {
   // 'notes': right-click erases notes, clips get their menu (Velstave's original behaviour)
   // 'all': right-click erases notes and clips; 'none': right-click always opens a menu

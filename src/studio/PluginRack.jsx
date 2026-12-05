@@ -189,7 +189,7 @@ export function PluginCard({ inst, slot, index, count, update, snapshot, trackId
   const params = inst.kind === 'custom' ? inst.def.params : inst.kind === 'external' ? status?.info || inst.info || [] : [];
   const Icon = inst.kind === 'native' ? Sparkle : inst.kind === 'custom' ? Code2 : inst.kind === 'external' ? Globe : Cable;
   const on = inst.enabled !== false;
-  const kindLabel = inst.kind === 'native' ? 'slatewave' : inst.kind === 'custom' ? 'custom' : inst.kind === 'bridge' ? 'bridge' : inst.format === 'wam' ? 'WAM' : inst.format === 'wasm' ? 'wasm' : 'web plugin';
+  const kindLabel = inst.kind === 'native' ? 'built-in' : inst.kind === 'custom' ? 'custom' : inst.kind === 'bridge' ? 'bridge' : inst.format === 'wam' ? 'WAM' : inst.format === 'wasm' ? 'wasm' : 'web plugin';
 
   return (
     <section

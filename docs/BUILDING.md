@@ -23,15 +23,14 @@ npm run fetch:model    # the speech model the app bundles (about 41 MB), checked
 | Command | Result |
 | --- | --- |
 | `npm run app` | Build the studio and start it in Electron (development) |
-| `npm run build:studio` | Build only the studio bundle (`dist-app/`) |
+| `npm run build` or `npm run build:studio` | Build the desktop studio bundle (`dist-app/`) |
 | `npm run build:app:win` | Regenerate the third-party notices, build the studio, and package `release/Velstave-Setup-<version>-Windows-x64.exe` plus `release/win-unpacked/` |
-| `npm run build` | The optional download website (`dist/`); it lists the installer if `release/` has one |
 
 ## Tests
 
 | Command | What it checks |
 | --- | --- |
-| `npm test` | Node tests: audio regressions, scheduling, editing, project files, presets, lyrics, plugin templates, launch arguments, the product identity and migration |
+| `npm test` | Node tests: audio regressions, scheduling, editing, project files, presets, lyrics, plugin templates, launch arguments, the product identity |
 | `npm run test:audio` | Real audio renders in Chromium's Web Audio and AudioWorklets |
 | `npm run test:network` | **The packaged app makes no network connections.** It tries every way out from the page and checks each is refused, then runs the main features and requires zero attempts |
 | `npm run test:desktop` | Setup wizard, empty project, tracks, playback, save and reopen, WAV export, closing with unsaved work, restart |
@@ -44,7 +43,7 @@ How the packaged-app tests run:
 - They drive `release/win-unpacked/Velstave.exe` over the DevTools protocol, with real input events.
 - They use a throwaway profile, so your own songs are never touched.
 - The window is muted, so nothing plays through your speakers.
-- Set `SLATEWAVE_DEV=1` to run them against the development build (`npm run build:studio` first) instead.
+- Set `VELSTAVE_DEV=1` to run them against the development build (`npm run build:studio` first) instead.
 - `test:transcribe` needs a spoken WAV, made with `scripts/lib/speech-reference.ps1` (Windows' speech synthesiser).
 - The desktop check uses generated microphone input by default. Physical-device checks require explicitly setting `VELSTAVE_TEST_REAL_DEVICES=1`.
 - `node scripts/test-encoder-replacement-app.mjs` verifies that the external LGPL encoder can be replaced while the app archive remains unchanged, then restores its original bytes.
@@ -60,7 +59,7 @@ The monitor records every TCP connection and UDP endpoint of the Velstave proces
 
 ## Install, upgrade and uninstall test
 
-`scripts/windows-install-test/` installs separately named test builds, so a real installation is never touched. It then checks the file associations, double-click opening, an upgrade from the earlier name, repair and uninstall. See its README.
+`scripts/windows-install-test/` installs separately named test builds, so a real installation is never touched. It then checks the file associations, double-click opening, repair and uninstall. See its README.
 
 ## Before publishing source
 
@@ -70,7 +69,7 @@ PRIVATE_TERMS="name1,name2" npm run audit:personal -- <folder>
 
 This scans a folder for e-mail addresses, user-profile paths, tokens, keys, phone numbers and picture metadata. `PRIVATE_TERMS` adds names (people, accounts, computer user names) to look for without writing them into the repository.
 
-`node scripts/make-public-export.mjs <empty folder> --manifest <file.md>` writes the publishable source, without the development history or internal material, and a manifest of what is and isn't included.
+`node scripts/make-public-export.mjs <empty folder> --manifest <file.md>` writes the publishable source, from tracked source, without dependencies, build output or personal recordings, and a manifest of what is and isn't included.
 
 ## Reproducing the installer
 

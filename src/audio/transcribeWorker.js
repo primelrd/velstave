@@ -1,6 +1,6 @@
 // Speech recognition off the main thread: Whisper (tiny.en) through
 // transformers.js and the ONNX runtime, both bundled with Velstave. The model
-// is read from the user's data folder (app://slatewave/user-models/), never
+// is read from the user's data folder (app://velstave/user-models/), never
 // from the internet: remote models are switched off here.
 import { pipeline, env } from '@huggingface/transformers';
 

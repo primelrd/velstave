@@ -18,7 +18,7 @@ We aim to reply within 7 days. A fix and an advisory follow once the problem is 
   - runs code;
   - reads or writes files outside what the person chose;
   - reaches the network.
-- **The desktop app's private address or its preload bridge** exposing more than intended. The address is `app://slatewave`.
+- **The desktop app's private address or its preload bridge** exposing more than intended. The address is `app://velstave`.
 - **Anything that sends recordings, projects or personal data off the computer.**
 
 ## How Velstave is built
@@ -41,7 +41,7 @@ Chromium's own background networking is switched off, and so is multicast DNS. W
 
 ### The window
 
-The studio page runs with `contextIsolation`, `sandbox` and no Node.js integration. Its permissions are limited to the microphone, MIDI, audio output selection, clipboard writing and full screen. It can't create embedded web views or extra windows, and it can't navigate away from `app://slatewave/`.
+The studio page runs with `contextIsolation`, `sandbox` and no Node.js integration. Its permissions are limited to the microphone, MIDI, audio output selection, clipboard writing and full screen. It can't create embedded web views or extra windows, and it can't navigate away from `app://velstave/`.
 
 ### Files
 

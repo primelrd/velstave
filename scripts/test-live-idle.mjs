@@ -1,7 +1,7 @@
 // Live phantom-sound test in the packaged app: open a real song with effects,
 // leave it stopped and watch every meter; then hammer play/stop, keyboard
 // notes and mute, and watch again. Nothing may sound while stopped.
-//   node scripts/test-live-idle.mjs ["<song.slatewave>"] [exe]
+//   node scripts/test-live-idle.mjs ["<song.velstave>"] [exe]
 import assert from 'node:assert/strict';
 import { copyFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
@@ -14,7 +14,7 @@ const exe = process.argv[3] || defaultExe;
 if (song) assert.ok(existsSync(song), `missing ${song}`);
 const app = await openApp({ exe });
 const { evaluate, until, key, close, errors, dialogs } = app;
-const diag = () => evaluate('window.slatewaveDiagnostics()');
+const diag = () => evaluate('window.velstaveDiagnostics()');
 
 async function watchSilence(seconds, label) {
   let loudest = -Infinity;
@@ -37,20 +37,20 @@ async function watchSilence(seconds, label) {
 try {
   if (song) {
     copyFileSync(song, path.join(dialogs, path.basename(song)));
-    const name = path.basename(song).replace(/\.(velstave|slatewave)$/i, '');
+    const name = path.basename(song).replace(/\.velstave$/i, '');
     await evaluate(`document.activeElement?.blur(); window.dispatchEvent(new KeyboardEvent('keydown', { key: 'o', code: 'KeyO', ctrlKey: true, bubbles: true }))`);
     await until(`document.querySelector('header input')?.value === ${JSON.stringify(name)}`);
   } else {
     await until(`document.querySelector('header input')?.value === 'Test fixture'`);
   }
   await delay(1500);
-  const effects = (await evaluate(`window.slatewaveDiagnostics().tracks.length`));
+  const effects = (await evaluate(`window.velstaveDiagnostics().tracks.length`));
   // start the audio engine with a short play, then stop and leave it idle
   await evaluate(`document.querySelector('button[aria-label="Play"]').click()`);
-  await until(`window.slatewaveDiagnostics().playing`);
+  await until(`window.velstaveDiagnostics().playing`);
   await delay(2000);
   await evaluate(`document.querySelector('button[aria-label="Stop"]').click()`);
-  await until(`!window.slatewaveDiagnostics().playing`);
+  await until(`!window.velstaveDiagnostics().playing`);
   await delay(7000); // reverb / delay tails ring out
   const idle1 = await watchSilence(20, 'idle after one play');
   assert.equal((await diag()).contextState, 'running', 'audio engine is running while idle');
@@ -69,7 +69,7 @@ try {
     await evaluate(`document.querySelector('button[aria-label="Stop"]')?.click()`);
     await delay(150);
   }
-  await until(`!window.slatewaveDiagnostics().playing`);
+  await until(`!window.velstaveDiagnostics().playing`);
   await delay(8000);
   const idle2 = await watchSilence(15, 'idle after 20 play/stop/note/mute cycles');
   const d = await diag();

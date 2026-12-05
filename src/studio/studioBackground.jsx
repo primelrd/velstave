@@ -9,7 +9,7 @@ import { useEffect, useRef, useState } from 'react';
 import { storage } from '../audio/storage.js';
 import { onWindowHiddenChange, windowHidden } from '../audio/AudioEngine.js';
 
-const KEY = 'slatewave:studio-background';
+const KEY = 'velstave:studio-background';
 const ASSET = 'ui-studio-background'; // the picture's bytes, in the audio store (IndexedDB) under its own id
 export const BG_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 export const BG_MAX_BYTES = 25 * 1024 * 1024;

@@ -108,7 +108,7 @@ try {
   await until(`document.querySelectorAll('[data-note-id]').length === ${before.length * 2}`, 30);
   result.pianoRoll = { boxSelected: selected, groupMoved: true, duplicated: before.length, deletedAndUndone: true };
   // right-click: with "menu" chosen a note opens its menu instead of being erased
-  await evaluate(`localStorage.setItem('slatewave:edit', JSON.stringify({ rightClick: 'none', pianoTool: 'draw' }))`);
+  await evaluate(`localStorage.setItem('velstave:edit', JSON.stringify({ rightClick: 'none', pianoTool: 'draw' }))`);
   await command('Page.reload', { ignoreCache: true });
   await until(`document.querySelector('button[aria-label="Play"]')`);
   await evaluate(`(() => { const el = [...document.querySelectorAll('[role="button"]')].find(el => el.getAttribute('aria-label')?.endsWith(' on Keys')); el.dispatchEvent(new MouseEvent('dblclick', { bubbles: true })); })()`);
@@ -120,7 +120,7 @@ try {
   await until(`document.querySelector('[role="menu"][aria-label="Note menu"]')`, 30);
   assert.equal(await evaluate(`document.querySelectorAll('[data-note-id]').length`), count, 'right-click with the menu setting did not erase');
   result.rightClickSetting = 'menu opens, nothing erased';
-  await evaluate(`localStorage.setItem('slatewave:edit', JSON.stringify({ rightClick: 'notes', pianoTool: 'draw' }))`);
+  await evaluate(`localStorage.setItem('velstave:edit', JSON.stringify({ rightClick: 'notes', pianoTool: 'draw' }))`);
 
   // ---- vocal chain on a flat sung note ----
   await evaluate(`(() => {
@@ -182,8 +182,8 @@ try {
   await evaluate(`document.querySelector('button[title^="Save"]').click()`);
   await delay(1200);
   const saved = await evaluate(`(async () => {
-    const db = await new Promise((res, rej) => { const r = indexedDB.open('slatewave-studio'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
-    const p = await new Promise((res, rej) => { const r = db.transaction('projects').objectStore('projects').get(localStorage.getItem('slatewave:last-project')); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+    const db = await new Promise((res, rej) => { const r = indexedDB.open('velstave-studio'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+    const p = await new Promise((res, rej) => { const r = db.transaction('projects').objectStore('projects').get(localStorage.getItem('velstave:last-project')); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
     db.close();
     const inst = p.data.tracks.flatMap(t => t.plugins || []).find(x => x.nativeType === 'pitch-glide');
     return { label: inst.label, color: inst.color, icon: inst.icon, ab: inst.ab?.active, bNatural: inst.ab?.B?.natural, natural: inst.params.natural, key: inst.params.key, scale: inst.params.scale };
@@ -217,8 +217,8 @@ try {
   await evaluate(`[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Apply edits').click()`);
   await until(`[...document.querySelectorAll('button')].some(b => b.textContent.trim() === 'Applied')`, 200);
   const region = async () => evaluate(`(async () => {
-    const db = await new Promise((res, rej) => { const r = indexedDB.open('slatewave-studio'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
-    const p = await new Promise((res, rej) => { const r = db.transaction('projects').objectStore('projects').get(localStorage.getItem('slatewave:last-project')); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+    const db = await new Promise((res, rej) => { const r = indexedDB.open('velstave-studio'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+    const p = await new Promise((res, rej) => { const r = db.transaction('projects').objectStore('projects').get(localStorage.getItem('velstave:last-project')); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
     const audio = await new Promise((res, rej) => { const r = db.transaction('audio').objectStore('audio').getAllKeys(); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
     db.close();
     const rg = p.data.tracks.find(t => t.name === 'melody').regions[0];

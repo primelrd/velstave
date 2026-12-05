@@ -38,7 +38,7 @@ function schedulerClock(ms, fn) {
 let desktopWindowState = null;
 const windowListeners = new Set();
 if (typeof window !== 'undefined') {
-  window.slatewaveDesktop?.onWindowState?.((s) => { desktopWindowState = s; windowListeners.forEach((fn) => fn()); });
+  window.velstaveDesktop?.onWindowState?.((s) => { desktopWindowState = s; windowListeners.forEach((fn) => fn()); });
   document.addEventListener?.('visibilitychange', () => windowListeners.forEach((fn) => fn()));
 }
 export function windowHidden() {
@@ -50,7 +50,7 @@ export function onWindowHiddenChange(fn) {
   windowListeners.add(fn);
   return () => windowListeners.delete(fn);
 }
-const LATENCY_KEY = 'slatewave:audio-latency';
+const LATENCY_KEY = 'velstave:audio-latency';
 /** 'interactive' (smallest buffer, for live playing), 'balanced' (default) or 'playback' (safest). */
 export function audioLatencySetting() {
   try { return ['interactive', 'balanced', 'playback'].includes(localStorage.getItem(LATENCY_KEY)) ? localStorage.getItem(LATENCY_KEY) : 'balanced'; } catch { return 'balanced'; }
@@ -849,11 +849,11 @@ class Engine {
         if (data) this.port.postMessage({ frame: currentFrame, data: data.slice() });
         return true;
       }
-    } registerProcessor('slatewave-mic-probe', VelstaveMicProbe);`], { type: 'text/javascript' }));
+    } registerProcessor('velstave-mic-probe', VelstaveMicProbe);`], { type: 'text/javascript' }));
     let tap, silent, source;
     try {
       if (!this._probeReady) { await ctx.audioWorklet.addModule(url); this._probeReady = true; }
-      tap = new AudioWorkletNode(ctx, 'slatewave-mic-probe', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], channelCount: 1 });
+      tap = new AudioWorkletNode(ctx, 'velstave-mic-probe', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], channelCount: 1 });
       silent = ctx.createGain(); silent.gain.value = 0;
       mic.source.connect(tap).connect(silent).connect(ctx.destination);
       const chunks = [];
@@ -942,14 +942,14 @@ class Engine {
           if (this.mins.length >= 2) { this.port.postMessage({ frame: this.first, min: this.mins, max: this.maxs }); this.mins = []; this.maxs = []; this.first = -1; }
           return true;
         }
-      } registerProcessor('slatewave-peak-tap', VelstavePeakTap);`], { type: 'text/javascript' }));
+      } registerProcessor('velstave-peak-tap', VelstavePeakTap);`], { type: 'text/javascript' }));
       try { await ctx.audioWorklet.addModule(url); } finally { URL.revokeObjectURL(url); }
       this._peakTapReady = true;
     }
     if (this.recording !== rec) return; // stopped while the tap was loading
     const ownSource = !(this.mic && stream === this.mic.stream);
     const source = ownSource ? ctx.createMediaStreamSource(stream) : this.mic.source;
-    const node = new AudioWorkletNode(ctx, 'slatewave-peak-tap', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1] });
+    const node = new AudioWorkletNode(ctx, 'velstave-peak-tap', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1] });
     const sink = ctx.createGain();
     sink.gain.value = 0;
     source.connect(node).connect(sink).connect(ctx.destination);
@@ -1040,4 +1040,4 @@ class Engine {
 export const engine = new Engine();
 export { PEAK_BUCKET };
 // read-only, for the Hardware tests screen and automated checks
-if (typeof window !== 'undefined') window.slatewaveDiagnostics = () => engine.diagnostics();
+if (typeof window !== 'undefined') window.velstaveDiagnostics = () => engine.diagnostics();

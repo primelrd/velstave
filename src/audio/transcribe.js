@@ -105,4 +105,4 @@ export async function transcribe(buffer, { from = 0, to = buffer.duration } = {}
 }
 
 /** The desktop app's speech model (null in a plain browser). */
-export const speechModel = typeof window !== 'undefined' ? window.slatewaveDesktop?.speechModel || null : null;
+export const speechModel = typeof window !== 'undefined' ? window.velstaveDesktop?.speechModel || null : null;

@@ -17,7 +17,7 @@ import { Knob } from './controls.jsx';
 const FILE_VERSION = 1;
 
 export function exportPluginFile(def) {
-  const json = JSON.stringify({ format: 'slatewave-plugin', version: FILE_VERSION, plugin: { name: def.name, type: def.type, params: def.params, code: def.code } }, null, 2);
+  const json = JSON.stringify({ format: 'velstave-plugin', version: FILE_VERSION, plugin: { name: def.name, type: def.type, params: def.params, code: def.code } }, null, 2);
   downloadBlob(new Blob([json], { type: 'application/json' }), `${def.name.replace(/[^\w-]+/g, '_') || 'plugin'}.velstave-plugin.json`);
 }
 

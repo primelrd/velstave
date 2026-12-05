@@ -24,7 +24,6 @@ const ROWS = [
 
   // transport
   ['transport.songName', 'Song name', 'Låtnamn', 'Nombre de la canción', 'Nom du morceau', 'Songname', 'اسم الأغنية', '曲名'],
-  ['transport.home', 'Back to the home page', 'Till startsidan', 'Volver al inicio', 'Retour à l’accueil', 'Zur Startseite', 'العودة إلى الصفحة الرئيسية', 'ホームへ戻る'],
   ['transport.undo', 'Undo (Ctrl+Z)', 'Ångra (Ctrl+Z)', 'Deshacer (Ctrl+Z)', 'Annuler (Ctrl+Z)', 'Rückgängig (Strg+Z)', 'تراجع (Ctrl+Z)', '元に戻す (Ctrl+Z)'],
   ['transport.redo', 'Redo (Ctrl+Shift+Z)', 'Gör om (Ctrl+Shift+Z)', 'Rehacer (Ctrl+Mayús+Z)', 'Rétablir (Ctrl+Maj+Z)', 'Wiederholen (Strg+Umschalt+Z)', 'إعادة (Ctrl+Shift+Z)', 'やり直す (Ctrl+Shift+Z)'],
   ['transport.toStart', 'Go to start (Home)', 'Till början (Home)', 'Ir al inicio (Inicio)', 'Aller au début (Début)', 'Zum Anfang (Pos1)', 'الانتقال إلى البداية (Home)', '先頭へ (Home)'],

@@ -9,7 +9,7 @@ import { Lightbulb, Plus, Copy, Trash2, Crown, ArrowRightLeft, Check, Pencil, Fi
 import { engine } from '../audio/AudioEngine.js';
 import { storage } from '../audio/storage.js';
 import { ideasOf, addIdea, switchTo, promoteIdea, copyTracksToMain, duplicateIdea, discardIdea, renameIdea } from './ideas.js';
-import { formatDate } from '../site/locale.js';
+import { formatDate } from './locale.js';
 
 const btn = 'inline-flex items-center gap-1 rounded border border-line px-2 py-1 text-[11px] text-text hover:border-teal disabled:opacity-40';
 

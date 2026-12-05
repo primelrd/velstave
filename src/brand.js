@@ -1,6 +1,4 @@
 // The product's public name and version, read from package.json so they are set in one place.
-// Internal identifiers (the app://slatewave address, storage keys, IPC channels, the SLATEWAVE-PROJECT file header) keep the name used during development,
-// so songs, settings and projects made before the rename keep working: see docs/MIGRATION.md.
 import { productName, version } from '../package.json';
 
 export const PRODUCT = productName;

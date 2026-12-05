@@ -7,11 +7,9 @@ import { followEnabled, resumeFollow } from './followPlayhead.js';
 import { engine } from '../audio/AudioEngine.js';
 import { formatPosition, formatTime } from './model.js';
 import { IconButton, Toggle } from './controls.jsx';
-import { Link } from '../router.jsx';
-import Logo from '../site/Logo.jsx';
+import Logo from './Logo.jsx';
 import ThemeMenu from './ThemeMenu.jsx';
 import { useT } from './i18n.jsx';
-import { IS_APP } from '../platform.js';
 import MasterVisualizer from './MasterVisualizer.jsx';
 
 function PositionDisplay({ project }) {
@@ -74,17 +72,10 @@ export default function TransportBar({
   const sep = <div className="mx-1 hidden h-8 w-px bg-line md:block" />;
   return (
     <header className="flex flex-wrap items-center gap-x-2 gap-y-2 border-b border-line bg-panel px-3 py-2">
-      {IS_APP ? (
-        <span className="mr-1 flex items-center gap-2 text-text">
-          <Logo size={26} tile="var(--color-ink)" stroke="var(--color-teal)" />
-          <span className="hidden text-sm font-semibold min-[1600px]:inline">Velstave</span>
-        </span>
-      ) : (
-        <Link to="/" className="mr-1 flex items-center gap-2 text-text" title={t('transport.home')}>
-          <Logo size={26} tile="var(--color-ink)" stroke="var(--color-teal)" />
-          <span className="hidden text-sm font-semibold min-[1600px]:inline">Velstave</span>
-        </Link>
-      )}
+      <span className="mr-1 flex items-center gap-2 text-text">
+        <Logo size={26} tile="var(--color-ink)" stroke="var(--color-teal)" />
+        <span className="hidden text-sm font-semibold min-[1600px]:inline">Velstave</span>
+      </span>
       <input
         aria-label={t('transport.songName')}
         value={project.name}

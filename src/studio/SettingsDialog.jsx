@@ -9,7 +9,7 @@ import DiagnosticsPanel from './DiagnosticsPanel.jsx';
 import { engine } from '../audio/AudioEngine.js';
 import { useEditPrefs } from './editPrefs.js';
 import { UI_SCALES, loadUiScale, applyUiScale, maxUiScale } from './uiScale.js';
-import Logo from '../site/Logo.jsx';
+import Logo from './Logo.jsx';
 import { PRODUCT, APP_VERSION, DISPLAY_VERSION } from '../brand.js';
 import { useBackground, saveBackground, setBackgroundFile, removeBackground, resetBackgroundLook, BG_TYPES } from './studioBackground.jsx';
 

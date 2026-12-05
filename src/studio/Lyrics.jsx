@@ -15,7 +15,7 @@ import { LYRICS_FONTS } from './lyricsDoc.js';
 import { lyricsHeaderOf, borderCss } from './LyricsHeader.jsx';
 import { useMeterLoop } from './meterLoop.js';
 
-const KEY = 'slatewave:lyrics';
+const KEY = 'velstave:lyrics';
 const listeners = new Set();
 export function getLyricPrefs() {
   const d = { show: true, size: 10, bold: false, textColor: '#ffffff', opacity: 0.95, border: 'none' };

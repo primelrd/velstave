@@ -1,6 +1,6 @@
 # Velstave 0.1.0 Beta: user guide and feature inventory
 
-Every feature listed here was checked in the packaged app (0.1.0-beta.1). The screenshots in `screenshots/` are real captures of the packaged app, taken by `scripts/capture-screenshots-app.mjs`. The song shown in them was made for the pictures and does not ship with Velstave.
+Every feature listed here was checked in the packaged app (0.1.0-beta.1). The [showcase gallery](../showcase/README.md) contains real app captures and original demonstration sessions that are not bundled with Velstave.
 
 Velstave is a free, open-source desktop music-production application for Windows, developed with assistance from Claude AI under human direction. It works entirely on your computer: no account, no telemetry, no network connections.
 
@@ -10,7 +10,7 @@ Velstave is a free, open-source desktop music-production application for Windows
 2. **Set up.** The first time, a short setup asks for your language, look and workspace. You can also choose and test your speakers, microphone and MIDI keyboard there, or skip those.
 3. **Start a project.** A small window appears over the studio:
    - **New Empty Project** gives you an empty studio. There is no pre-made music.
-   - **Open Existing Project…** opens a `.velstave` or legacy `.slatewave` file.
+   - **Open Existing Project…** opens a saved project file.
    - **Recent projects** lists what you worked on lately.
 4. **Add a track.** Use **+ Instrument**, **+ Drums**, **+ Audio** or **+ Sampler** in the bar above the timeline.
 5. **Make some notes.**
@@ -20,7 +20,7 @@ Velstave is a free, open-source desktop music-production application for Windows
 7. **Save.** Press **Save** (Ctrl+S). The first time you choose where the `.velstave` file goes. Velstave also keeps every song in its own list and saves it automatically.
 8. **Export.** Use **Export** to make a WAV or MP3 of your song.
 
-![The studio](screenshots/01-studio-timeline.png)
+![The studio](../showcase/01-studio.webp)
 
 ## The studio, area by area
 
@@ -32,7 +32,7 @@ Velstave is a free, open-source desktop music-production application for Windows
 | **Bottom panel** | **Editor** (piano roll, drum sequencer, sampler), **Mixer**, **Effects** (the track's effect chain) and **Keyboard** |
 | **Right sidebar** | **Discover** (sounds), **Plugins** (the plugin library), **Projects**, **Master** (mastering) and **Analyze** (loudness, spectrum, stereo), plus a small song player |
 
-![The start window](screenshots/02-start-chooser.png)
+![Workspace setup choices](../showcase/12-workspaces.webp)
 
 ## Recording and playback
 
@@ -57,7 +57,7 @@ Velstave is a free, open-source desktop music-production application for Windows
   - your own custom effects written in JavaScript (Plugin Manager);
   - a bridge that sends and returns audio and MIDI through your audio and MIDI devices.
 
-![Effects and the explanation panel](screenshots/03-effects-and-plugin-editor.png)
+![Effects and the explanation panel](../showcase/05-effects.webp)
 
 ## Creating, opening and saving projects
 
@@ -71,7 +71,7 @@ Velstave is a free, open-source desktop music-production application for Windows
 
 ## Opening project files from Windows
 
-**Installing Velstave registers `.velstave` and legacy `.slatewave` files** as "Velstave Project", with their own icon.
+**Installing Velstave registers `.velstave` files** as "Velstave Project", with their own icon.
 
 - **Double-click a project file:** it opens in Velstave.
 - **If Velstave is already open:** the project opens in the same window. Velstave comes to the front, and asks about unsaved changes first.
@@ -88,7 +88,7 @@ You can also set it in **Windows Settings → Apps → Default apps**: search fo
 
 | Drop | Result |
 | --- | --- |
-| A `.velstave` or legacy `.slatewave` file anywhere on the studio | Opens it as a project, asking about unsaved changes first |
+| A project file anywhere on the studio | Opens it as a project, asking about unsaved changes first |
 | Audio files (WAV, MP3, OGG, FLAC, M4A) on the timeline | Imports them as audio clips |
 | Other files | Velstave explains it can't open them |
 
@@ -106,7 +106,7 @@ You can also set it in **Windows Settings → Apps → Default apps**: search fo
 
 You can choose a tail length so reverbs ring out. Export works offline.
 
-![Export](screenshots/07-export.png)
+
 
 ## Keyboard shortcuts
 
@@ -135,11 +135,11 @@ You can choose a tail length so reverbs ring out. Export works offline.
 - **Background:** your own picture or GIF behind the studio.
 - **Hardware:** audio output and input devices, mic timing calibration, and a MIDI monitor (Settings → Hardware tests).
 
-![Settings](screenshots/08-settings.png)
+![Settings](../showcase/09-background-settings.webp)
 
 ## Other screenshots
 
-The piano roll (`04-piano-roll.png`), the drum sequencer (`05-drum-sequencer.png`) and the mixer (`06-mixer.png`) are also in `screenshots/`.
+See the [piano roll](../showcase/03-piano-roll.webp), [drum sequencer](../showcase/02-beat-sequencer.webp) and [mixer](../showcase/06-mixer.webp) in the showcase.
 
 ## Version and build
 
@@ -160,7 +160,3 @@ See `KNOWN_LIMITATIONS.md` in the repository. In short:
 - No pitch bend inside notes.
 - The installer is not code-signed.
 - Lyric generation uses a small English speech model (it ships with the app and runs on your computer); it often mishears sung words.
-
-## Safely migrating an older project
-
-Open the `.slatewave` file as usual. **Save** or **Save As** asks where to write a new `.velstave` copy. Cancel leaves the original unchanged. After a successful save, later saves update the new copy. No files are renamed in bulk; keep the old copy as a backup. Earlier builds may not recognize the new extension.

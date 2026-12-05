@@ -30,7 +30,7 @@ export function clockStalled(moved, now, state) {
 const errorListeners = new Set();
 /** Every AudioWorkletNode reports a processor error here (installed once). */
 export function watchWorkletErrors() {
-  if (typeof window === 'undefined' || !window.AudioWorkletNode || window.AudioWorkletNode.__slatewaveWatched) return;
+  if (typeof window === 'undefined' || !window.AudioWorkletNode || window.AudioWorkletNode.__velstaveWatched) return;
   const Native = window.AudioWorkletNode;
   class WatchedWorkletNode extends Native {
     constructor(ctx, name, options) {
@@ -42,7 +42,7 @@ export function watchWorkletErrors() {
       this.addEventListener('error', report);
     }
   }
-  WatchedWorkletNode.__slatewaveWatched = true;
+  WatchedWorkletNode.__velstaveWatched = true;
   window.AudioWorkletNode = WatchedWorkletNode;
 }
 export function onWorkletError(fn) {
@@ -59,11 +59,11 @@ class VelstaveFaultHang extends AudioWorkletProcessor {
     return true;
   }
 }
-registerProcessor('slatewave-fault-hang', VelstaveFaultHang);
+registerProcessor('velstave-fault-hang', VelstaveFaultHang);
 class VelstaveFaultThrow extends AudioWorkletProcessor {
   process() { throw new Error('test fault: an effect threw'); }
 }
-registerProcessor('slatewave-fault-throw', VelstaveFaultThrow);
+registerProcessor('velstave-fault-throw', VelstaveFaultThrow);
 `;
 
 /**
@@ -83,7 +83,7 @@ export async function injectFault(ctx, destination, kind) {
   }
   const url = URL.createObjectURL(new Blob([FAULTS], { type: 'text/javascript' }));
   try { await ctx.audioWorklet.addModule(url); } finally { URL.revokeObjectURL(url); }
-  const node = new AudioWorkletNode(ctx, kind === 'hang' ? 'slatewave-fault-hang' : 'slatewave-fault-throw', { processorOptions: { ms: 2500 } });
+  const node = new AudioWorkletNode(ctx, kind === 'hang' ? 'velstave-fault-hang' : 'velstave-fault-throw', { processorOptions: { ms: 2500 } });
   const src = ctx.createConstantSource();
   src.offset.value = 0;
   src.connect(node).connect(destination);

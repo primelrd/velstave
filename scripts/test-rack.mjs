@@ -14,7 +14,7 @@ const { evaluate, until, command, close, errors } = app;
 const mouse = (type, x, y, extra = {}) => command('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1, buttons: type === 'mouseMoved' ? 1 : 0, ...extra });
 const setValue = (sel, value) => evaluate(`(() => { const el = ${sel}; Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, ${JSON.stringify(value)}); el.dispatchEvent(new Event('input', { bubbles: true })); })()`);
 const result = { viewport: `${W}x${H}` };
-const order = () => evaluate(`(() => { const t = window.slatewaveDiagnostics().tracks.find(t => t.name === 'Keys'); return { effects: t.effects.map(e => e.split(':')[0]), wired: t.wiredOrder }; })()`);
+const order = () => evaluate(`(() => { const t = window.velstaveDiagnostics().tracks.find(t => t.name === 'Keys'); return { effects: t.effects.map(e => e.split(':')[0]), wired: t.wiredOrder }; })()`);
 try {
   await command('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: false });
   await delay(300);
@@ -31,7 +31,7 @@ try {
   await until(`document.querySelectorAll('[data-rack-strip] [data-drag-handle]').length === ${all.length}`, 80);
   // the audio engine must have wired every plugin before we compare orders
   await evaluate(`document.querySelector('button[aria-label="Play"]').click()`);
-  await until(`window.slatewaveDiagnostics().tracks.find(t => t.name === 'Keys').wiredOrder.length === ${all.length}`, 150);
+  await until(`window.velstaveDiagnostics().tracks.find(t => t.name === 'Keys').wiredOrder.length === ${all.length}`, 150);
   await evaluate(`(document.querySelector('button[aria-label="Pause"]') || document.querySelector('button[aria-label="Stop"]'))?.click()`);
 
   // 1. one row
@@ -66,7 +66,7 @@ try {
   const marker = await evaluate(`!!document.querySelector('[data-insert-marker]')`);
   await mouse('mouseReleased', handles[0].x - 30, handles[0].y);
   await delay(300);
-  await until(`window.slatewaveDiagnostics().tracks.find(t => t.name === 'Keys').wiredOrder[0] === ${JSON.stringify(before.effects[2])}`, 100);
+  await until(`window.velstaveDiagnostics().tracks.find(t => t.name === 'Keys').wiredOrder[0] === ${JSON.stringify(before.effects[2])}`, 100);
   const after = await order();
   assert.ok(marker, 'an insertion marker showed while dragging');
   assert.deepEqual(after.effects.slice(0, 3), [before.effects[2], before.effects[0], before.effects[1]], `the chain order changed: ${after.effects.slice(0, 3)}`);
@@ -97,8 +97,8 @@ try {
   await until(`document.querySelector('button[aria-label="Play"]')`);
   await delay(1500);
   const stored = await evaluate(`(async () => {
-    const db = await new Promise((res, rej) => { const r = indexedDB.open('slatewave-studio'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
-    const p = await new Promise((res, rej) => { const r = db.transaction('projects').objectStore('projects').get(localStorage.getItem('slatewave:last-project')); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+    const db = await new Promise((res, rej) => { const r = indexedDB.open('velstave-studio'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+    const p = await new Promise((res, rej) => { const r = db.transaction('projects').objectStore('projects').get(localStorage.getItem('velstave:last-project')); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
     db.close(); return p.data.tracks.find(t => t.name === 'Keys').plugins.slice(0, 3).map(p => p.name);
   })()`);
   assert.deepEqual(stored, after.effects.slice(0, 3), 'the new order is saved');

@@ -1,6 +1,6 @@
-// Render a .slatewave project to WAV with the real desktop app: open it in the
+// Render a .velstave project to WAV with the real desktop app: open it in the
 // packaged Velstave (temporary profile, network off), then use Export WAV.
-//   node scripts/render-project.mjs "<project.slatewave>" "<output folder>" [exe]
+//   node scripts/render-project.mjs "<project.velstave>" "<output folder>" [exe]
 // The musician's own songs are never touched (a throwaway profile is used).
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -16,10 +16,10 @@ const tail = tailArg ? tailArg.slice(7) : '2.5'; // the Export dialog offers 0.5
 // --mp3: export MP3 (Velstave's own LAME export) instead of WAV
 const ext = process.argv.includes('--mp3') ? 'mp3' : 'wav';
 const [projectFile, outDir, exe = path.join(root, 'release', 'win-unpacked', 'Velstave.exe')] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
-assert.ok(projectFile && existsSync(projectFile), 'Give the .slatewave file to render');
+assert.ok(projectFile && existsSync(projectFile), 'Give the .velstave file to render');
 assert.ok(outDir, 'Give the output folder');
-const name = path.basename(projectFile).replace(/\.(velstave|slatewave)$/i, '');
-const work = mkdtempSync(path.join(tmpdir(), 'slatewave-render-'));
+const name = path.basename(projectFile).replace(/\.velstave$/i, '');
+const work = mkdtempSync(path.join(tmpdir(), 'velstave-render-'));
 const profile = path.join(work, 'profile');
 const dialogs = path.join(work, 'files');
 mkdirSync(dialogs, { recursive: true });
@@ -54,10 +54,10 @@ try {
   const port = await new Promise((resolve) => { const s = createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => resolve(p)); }); });
   const env = { ...process.env };
   delete env.ELECTRON_RUN_AS_NODE;
-  child = spawn(exe, ['--slatewave-smoke-test', `--user-data-dir=${profile}`, `--slatewave-test-dialog-dir=${dialogs}`, `--remote-debugging-port=${port}`, '--remote-allow-origins=http://localhost'], { env, windowsHide: true, stdio: 'ignore' });
+  child = spawn(exe, ['--velstave-smoke-test', `--user-data-dir=${profile}`, `--velstave-test-dialog-dir=${dialogs}`, `--remote-debugging-port=${port}`, '--remote-allow-origins=http://localhost'], { env, windowsHide: true, stdio: 'ignore' });
   let target;
   for (let i = 0; i < 150 && !target; i++) {
-    try { target = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === 'page' && t.url.startsWith('app://slatewave/')); } catch { /* starting */ }
+    try { target = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === 'page' && t.url.startsWith('app://velstave/')); } catch { /* starting */ }
     if (!target) await delay(100);
   }
   assert.ok(target, 'Velstave did not start');
@@ -72,7 +72,7 @@ try {
   await command('Network.enable');
   await command('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
   await until(`document.querySelector('body')`);
-  await evaluate(`localStorage.setItem('slatewave:setup-done', '1'); localStorage.setItem('slatewave:lang', 'en'); localStorage.setItem('slatewave:skip-start', '1')`);
+  await evaluate(`localStorage.setItem('velstave:setup-done', '1'); localStorage.setItem('velstave:lang', 'en'); localStorage.setItem('velstave:skip-start', '1')`);
   await command('Page.reload', { ignoreCache: true });
   await until(`document.querySelector('button[aria-label="Play"]')`);
   // Open the project file with Ctrl+O, exactly like a musician would
@@ -82,7 +82,7 @@ try {
   assert.equal(await evaluate(`document.body.textContent.includes('could not be reopened')`), false, 'all sounds reopened');
   const opened = await evaluate(`({ tracks: document.querySelectorAll('input[aria-label="Track name"]').length, clips: document.querySelectorAll('[role="button"][aria-label*=" on "]').length })`);
   // Export: whole song, 44.1 kHz, chosen tail, in the chosen format
-  await evaluate(`localStorage.setItem('slatewave:export-format', ${JSON.stringify(ext)})`);
+  await evaluate(`localStorage.setItem('velstave:export-format', ${JSON.stringify(ext)})`);
   await evaluate(`document.querySelector('button[title^="Bounce the song"]').click()`);
   await until(`document.querySelector('[role="dialog"][aria-label="Export audio"]')`);
   await evaluate(`(() => {

@@ -1,12 +1,12 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
-import { copyFileSync, cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 // the speech recogniser's runtime (onnxruntime-web, MIT) ships inside the app
 const ortFiles = () => ({
-  name: 'slatewave-ort-files',
+  name: 'velstave-ort-files',
   apply: 'build',
   closeBundle() {
     const out = resolve('dist-app/ort');
@@ -19,7 +19,7 @@ const ortFiles = () => ({
 // licence, loaded by the export worker only when an MP3 is made, so it can be
 // swapped for another build of the library without rebuilding Velstave.
 const lameFiles = (outDir) => ({
-  name: 'slatewave-lame-files',
+  name: 'velstave-lame-files',
   apply: 'build',
   closeBundle() {
     const out = resolve(outDir, 'vendor/lamejs');
@@ -47,19 +47,11 @@ const lameFiles = (outDir) => ({
   },
 });
 
-// The website's screenshots live in public/ but are not used inside the desktop app.
-const dropWebsiteOnly = () => ({
-  name: 'slatewave-drop-website-only',
-  apply: 'build',
-  closeBundle() { rmSync(resolve('dist-app/screenshots'), { recursive: true, force: true }); },
-});
-
-// `vite build` makes the website (dist/); `vite build --mode app` makes the
-// desktop app's studio-only bundle (dist-app/) with relative asset paths.
-export default defineConfig(({ mode }) => ({
-  base: mode === 'app' ? './' : '/',
-  plugins: [react(), tailwindcss(), lameFiles(mode === 'app' ? 'dist-app' : 'dist'), ...(mode === 'app' ? [ortFiles(), dropWebsiteOnly()] : [])],
+// All build commands produce the desktop studio with relative asset paths.
+export default defineConfig({
+  base: './',
+  plugins: [react(), tailwindcss(), lameFiles('dist-app'), ortFiles()],
   build: {
-    outDir: mode === 'app' ? 'dist-app' : 'dist',
+    outDir: 'dist-app',
   },
-}));
+});

@@ -73,7 +73,7 @@ export default function EffectsRack({ track, project, update, snapshot, onOpenPl
   const fx = { ...DEFAULT_FX, ...(track.fx || {}) };
   const plugins = track.plugins || [];
   const [selected, setSelected] = useState(() => plugins[0]?.id || 'eq');
-  const [expanded, setExpanded] = useState(() => localStorage.getItem('slatewave:rack-expanded') !== '0');
+  const [expanded, setExpanded] = useState(() => localStorage.getItem('velstave:rack-expanded') !== '0');
   const [dragging, setDragging] = useState(null); // { id, from, to }
   const strip = useRef(null);
   const cardRefs = useRef(new Map());
@@ -246,7 +246,7 @@ export default function EffectsRack({ track, project, update, snapshot, onOpenPl
           <button type="button" key={name} onClick={() => update((p) => (p.tracks.find((x) => x.id === track.id).fx = clone(FX_PRESETS[name])))} className="rounded-md border border-line px-2 py-0.5 text-[11px] text-mute hover:border-teal hover:text-text">{name}</button>
         ))}
         <button type="button" onClick={() => update((p) => (p.tracks.find((x) => x.id === track.id).fx = clone(DEFAULT_FX)))} className="rounded-md px-2 py-0.5 text-[11px] text-dim hover:text-text">{t('fx.reset')}</button>
-        <button type="button" aria-pressed={expanded} title={expanded ? 'Show the chain only' : 'Show the selected effect’s editor'} onClick={() => { setExpanded(!expanded); localStorage.setItem('slatewave:rack-expanded', expanded ? '0' : '1'); }} className="inline-flex items-center gap-1 rounded-md border border-line px-2 py-0.5 text-[11px] text-text hover:border-teal"><ChevronsUpDown size={12} /> {expanded ? 'Collapse' : 'Expand'}</button>
+        <button type="button" aria-pressed={expanded} title={expanded ? 'Show the chain only' : 'Show the selected effect’s editor'} onClick={() => { setExpanded(!expanded); localStorage.setItem('velstave:rack-expanded', expanded ? '0' : '1'); }} className="inline-flex items-center gap-1 rounded-md border border-line px-2 py-0.5 text-[11px] text-text hover:border-teal"><ChevronsUpDown size={12} /> {expanded ? 'Collapse' : 'Expand'}</button>
         <SoundExplainer track={track} update={update} onOpenPlugin={(id) => { setSelected(id); setExpanded(true); setTimeout(() => cardRefs.current.get(id)?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }), 0); }} />
       </div>
       <div className="relative px-3 pt-2">

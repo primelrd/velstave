@@ -5,7 +5,7 @@
 // display scaling (DPI) is applied by the browser on top of this. A plain
 // browser gets the same through CSS zoom.
 export const UI_SCALES = [1, 1.1, 1.25, 1.5, 1.75, 2];
-const KEY = 'slatewave:ui-scale';
+const KEY = 'velstave:ui-scale';
 
 // the studio needs at least this much room (in CSS pixels) to keep every control reachable;
 // a window with less (a small screen, or a large size) scrolls the studio instead
@@ -18,7 +18,7 @@ export function maxUiScale(current = currentScale()) {
   return Math.max(1, Math.min(2, w / MIN_CSS.width, h / MIN_CSS.height));
 }
 function currentScale() {
-  const d = typeof window !== 'undefined' ? window.slatewaveDesktop : null;
+  const d = typeof window !== 'undefined' ? window.velstaveDesktop : null;
   if (d?.uiScale) return d.uiScale() || 1;
   return Number(typeof document !== 'undefined' && document.documentElement.style.zoom) || 1;
 }
@@ -31,7 +31,7 @@ export function loadUiScale() {
 export function applyUiScale(scale, { remember = true } = {}) {
   const s = UI_SCALES.includes(scale) ? scale : 1;
   if (remember) try { localStorage.setItem(KEY, String(s)); } catch { /* kept for this session */ }
-  const desktop = typeof window !== 'undefined' ? window.slatewaveDesktop : null;
+  const desktop = typeof window !== 'undefined' ? window.velstaveDesktop : null;
   if (desktop?.setUiScale) {
     desktop.setUiScale(s);
     document.documentElement.style.zoom = '';

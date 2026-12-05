@@ -180,7 +180,7 @@ export const DYNAMICS_EFFECTS = {
     },
     async build(ctx) {
       const input = ctx.createGain();
-      const dyn = await dynamicsNode(ctx, 'slatewave-velvet');
+      const dyn = await dynamicsNode(ctx, 'velstave-velvet');
       const inMeter = ctx.createAnalyser();
       inMeter.fftSize = 2048;
       input.connect(inMeter);

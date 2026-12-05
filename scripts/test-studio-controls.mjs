@@ -12,17 +12,17 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { resolveAppPath } = require('../electron/protocol-path.cjs');
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-// SLATEWAVE_DEV=1 runs the freshly built studio (npm run build:studio) in the project's own Electron
-const executable = process.argv[2] || (process.env.SLATEWAVE_DEV ? path.join(root, 'node_modules', 'electron', 'dist', 'electron.exe') : path.join(root, 'release', 'win-unpacked', 'Velstave.exe'));
+// VELSTAVE_DEV=1 runs the freshly built studio (npm run build:studio) in the project's own Electron
+const executable = process.argv[2] || (process.env.VELSTAVE_DEV ? path.join(root, 'node_modules', 'electron', 'dist', 'electron.exe') : path.join(root, 'release', 'win-unpacked', 'Velstave.exe'));
 assert.ok(existsSync(executable), `Build the package first: ${executable}`);
 const assetRoot = path.join(root, 'dist-app');
-assert.equal(resolveAppPath(assetRoot, 'app://slatewave/assets/test.js'), path.join(assetRoot, 'assets', 'test.js'));
+assert.equal(resolveAppPath(assetRoot, 'app://velstave/assets/test.js'), path.join(assetRoot, 'assets', 'test.js'));
 assert.equal(resolveAppPath(assetRoot, 'app://wrong/assets/test.js'), null);
-assert.equal(resolveAppPath(assetRoot, 'app://slatewave/%2e%2e%2foutside.js'), null);
-assert.equal(resolveAppPath(assetRoot, 'app://slatewave/%'), null);
-assert.equal(resolveAppPath(assetRoot, 'app://slatewave/a%5cb.js'), null);
+assert.equal(resolveAppPath(assetRoot, 'app://velstave/%2e%2e%2foutside.js'), null);
+assert.equal(resolveAppPath(assetRoot, 'app://velstave/%'), null);
+assert.equal(resolveAppPath(assetRoot, 'app://velstave/a%5cb.js'), null);
 
-const profile = mkdtempSync(path.join(tmpdir(), 'slatewave-desktop-test-'));
+const profile = mkdtempSync(path.join(tmpdir(), 'velstave-desktop-test-'));
 const downloadPath = path.join(profile, 'downloads');
 mkdirSync(downloadPath);
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -57,8 +57,8 @@ async function importTone(selector, name) {
 
 async function storedProject() {
   return evaluate(`(async () => {
-    const db = await new Promise((resolve, reject) => { const r = indexedDB.open('slatewave-studio'); r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); });
-    const project = await new Promise((resolve, reject) => { const r = db.transaction('projects').objectStore('projects').get(localStorage.getItem('slatewave:last-project')); r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); });
+    const db = await new Promise((resolve, reject) => { const r = indexedDB.open('velstave-studio'); r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); });
+    const project = await new Promise((resolve, reject) => { const r = db.transaction('projects').objectStore('projects').get(localStorage.getItem('velstave:last-project')); r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); });
     const audio = await new Promise((resolve, reject) => { const r = db.transaction('audio').objectStore('audio').getAll(); r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); });
     db.close(); return { project: project?.data, audio: audio.map(a => ({ id: a.id, name: a.name, size: a.blob.size })) };
   })()`);
@@ -75,7 +75,7 @@ async function launch() {
   });
   const env = { ...process.env };
   delete env.ELECTRON_RUN_AS_NODE;
-  child = spawn(executable, [...(executable.endsWith('electron.exe') ? [root] : []), '--slatewave-smoke-test', `--user-data-dir=${profile}`, `--slatewave-test-dialog-dir=${profile}`, `--remote-debugging-port=${port}`, '--remote-allow-origins=http://localhost'], { env, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
+  child = spawn(executable, [...(executable.endsWith('electron.exe') ? [root] : []), '--velstave-smoke-test', `--user-data-dir=${profile}`, `--velstave-test-dialog-dir=${profile}`, `--remote-debugging-port=${port}`, '--remote-allow-origins=http://localhost'], { env, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
   child.stdout.on('data', (chunk) => { logs += chunk; });
   child.stderr.on('data', (chunk) => { logs += chunk; });
   let target;
@@ -83,7 +83,7 @@ async function launch() {
     if (child.exitCode !== null) throw new Error(`Desktop exited (${child.exitCode}): ${logs}`);
     try {
       const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
-      target = targets.find((t) => t.type === 'page' && t.url.startsWith('app://slatewave/'));
+      target = targets.find((t) => t.type === 'page' && t.url.startsWith('app://velstave/'));
       if (target) break;
     } catch { /* wait for Chromium's debugger */ }
     await delay(100);
@@ -105,7 +105,7 @@ async function launch() {
   await command('Network.enable');
   await command('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath });
   await command('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
-  await evaluate(`localStorage.setItem('slatewave:skip-start', '1')`); // the start window has its own test
+  await evaluate(`localStorage.setItem('velstave:skip-start', '1')`); // the start window has its own test
   await command('Page.reload', { ignoreCache: true });
   await until(`document.querySelector('header input')`);
 }
@@ -166,8 +166,8 @@ async function key(key, code, down = true) {
 
 async function readProject() {
   return evaluate(`(async () => {
-    const db = await new Promise((resolve, reject) => { const request = indexedDB.open('slatewave-studio'); request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
-    const result = await new Promise((resolve, reject) => { const request = db.transaction('projects').objectStore('projects').get(localStorage.getItem('slatewave:last-project')); request.onsuccess = () => resolve(request.result?.data); request.onerror = () => reject(request.error); });
+    const db = await new Promise((resolve, reject) => { const request = indexedDB.open('velstave-studio'); request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
+    const result = await new Promise((resolve, reject) => { const request = db.transaction('projects').objectStore('projects').get(localStorage.getItem('velstave:last-project')); request.onsuccess = () => resolve(request.result?.data); request.onerror = () => reject(request.error); });
     db.close(); return result;
   })()`);
 }
@@ -181,7 +181,7 @@ async function screenshot(name) {
 
 try {
   await launch();
-  await evaluate(`localStorage.setItem('slatewave:lang', 'en'); localStorage.setItem('slatewave:setup-done', '1')`);
+  await evaluate(`localStorage.setItem('velstave:lang', 'en'); localStorage.setItem('velstave:setup-done', '1')`);
   await command('Page.reload', { ignoreCache: true });
   await until(`document.querySelector('button[aria-label="Play"]') && !document.querySelector('[role="dialog"]')`);
   assert.equal(await evaluate('navigator.onLine'), false);
@@ -387,7 +387,7 @@ try {
   await evaluate(`document.querySelector('button[title="Settings"]').click()`);
   await until(`document.querySelector('[role="dialog"] input[aria-label="Mic Timing Offset"]')`);
   await field('Mic Timing Offset', '-37');
-  await until(`JSON.parse(localStorage.getItem('slatewave:devices')).micTimingOffsetMs === -37`);
+  await until(`JSON.parse(localStorage.getItem('velstave:devices')).micTimingOffsetMs === -37`);
   assert.equal(await evaluate(`document.querySelector('input[aria-label="Mic Timing Offset slider"]').value`), '-37', 'manual timing number and slider stay synchronized');
   assert.ok(await evaluate(`[...document.querySelectorAll('[role="dialog"] button')].some(b => b.textContent.trim() === 'Auto-Calibrate Mic Delay' && !b.disabled)`), 'calibration control is available');
   await close();

@@ -1,6 +1,6 @@
-// The project Windows asks Velstave to open: when a .velstave or legacy .slatewave file is double-clicked or
+// The project Windows asks Velstave to open: when a .velstave file is double-clicked or
 // opened with Open With, Windows starts Velstave with the file's full path as an argument
-// ("C:\My Songs\song.slatewave", quoted when it has spaces, which the argument parser has
+// ("C:\My Songs\song.velstave", quoted when it has spaces, which the argument parser has
 // already removed). A second launch while Velstave runs passes its arguments and working
 // folder to the running one. Switches (--...), the program itself and Chromium's own
 // arguments are skipped; a relative path is resolved against the folder it was launched from.

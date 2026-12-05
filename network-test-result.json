@@ -14,17 +14,17 @@
   "webrtc-stun": "failed: no public address (no candidates)"
  },
  "blockedAfterAttempts": [
-  "slatewave:net-blocked:https://example.com:xhr",
-  "slatewave:net-blocked:http://93.184.215.14:xhr",
-  "slatewave:net-blocked:https://example.org:xhr",
-  "slatewave:net-blocked:https://example.net:xhr",
-  "slatewave:net-blocked:wss://echo.websocket.org:webSocket",
-  "slatewave:net-blocked:https://example.com:image",
-  "slatewave:net-blocked:https://example.com:ping",
-  "slatewave:net-blocked:https://example.com:xhr",
-  "slatewave:net-blocked:https://example.com:xhr",
-  "slatewave:net-blocked:https://cdn.jsdelivr.net:script",
-  "slatewave:net-blocked:https://example.com:xhr"
+  "velstave:net-blocked:https://example.com:xhr",
+  "velstave:net-blocked:http://93.184.215.14:xhr",
+  "velstave:net-blocked:https://example.org:xhr",
+  "velstave:net-blocked:https://example.net:xhr",
+  "velstave:net-blocked:wss://echo.websocket.org:webSocket",
+  "velstave:net-blocked:https://example.com:image",
+  "velstave:net-blocked:https://example.com:ping",
+  "velstave:net-blocked:https://example.com:xhr",
+  "velstave:net-blocked:https://example.com:xhr",
+  "velstave:net-blocked:https://cdn.jsdelivr.net:script",
+  "velstave:net-blocked:https://example.com:xhr"
  ],
  "blockedCount": 11,
  "playing": true,
@@ -49,7 +49,7 @@
   }
  ],
  "reopen": {
-  "bytes": 104589
+  "bytes": 105246
  },
  "about": "Velstave 0.1.0 BetaA free, open-source music studio that works entirely on this computer. Developed with assistance from Claude AI under human direction.Your songs and recordings stay on this computer and are yours. Velstave has no accounts and no telemetry, and it makes no network connections.",
  "blockedDuringFeatures": 0,

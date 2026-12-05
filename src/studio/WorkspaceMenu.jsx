@@ -6,7 +6,7 @@ import { LayoutDashboard, X, Upload, Download, RotateCcw, Move } from 'lucide-re
 import { downloadBlob } from '../audio/wav.js';
 import { PANELS, PANEL_NAMES, PRESETS, DEFAULT_LAYOUT_NAME, savedLayouts, writeSavedLayouts, workspaceFile, parseWorkspaceFile } from './workspace.js';
 
-const NAME_KEY = 'slatewave:workspace-name';
+const NAME_KEY = 'velstave:workspace-name';
 const btn = 'rounded border border-line px-2 py-1 text-[11px] text-text hover:border-teal disabled:opacity-40';
 
 export function WorkspaceMenu({ layout, setLayout, customizing, setCustomizing, themeId, customColors, onImportTheme, notify }) {

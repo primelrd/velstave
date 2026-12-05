@@ -34,7 +34,7 @@ function wav() {
 
 try {
   // ---- start window ----
-  await evaluate(`localStorage.removeItem('slatewave:skip-start')`);
+  await evaluate(`localStorage.removeItem('velstave:skip-start')`);
   await command('Page.reload', { ignoreCache: true });
   await until(`document.querySelector('[role="dialog"][aria-label="Start"]')`);
   const start = await evaluate(`(() => { const d = document.querySelector('[role="dialog"][aria-label="Start"]').getBoundingClientRect(); const backdrop = getComputedStyle(document.querySelector('[role="dialog"][aria-label="Start"]').parentElement).backdropFilter; return { w: d.width, h: d.height, vw: innerWidth, vh: innerHeight, backdrop, studioBehind: !!document.querySelector('button[aria-label="Play"]') }; })()`);
@@ -137,7 +137,7 @@ try {
   await until(`document.querySelector('aside[data-sidebar="collapsed"]')`);
   await evaluate(`document.querySelector('aside button[aria-label="Open sidebar"]').click()`);
   await until(`document.querySelector('aside[data-sidebar="open"]')`);
-  await evaluate(`localStorage.setItem('slatewave:skip-start', '1')`);
+  await evaluate(`localStorage.setItem('velstave:skip-start', '1')`);
   await command('Page.reload', { ignoreCache: true });
   await until(`document.querySelector('aside[data-sidebar="open"]')`);
   const kept = await evaluate(`document.querySelector('aside').getBoundingClientRect().width`);

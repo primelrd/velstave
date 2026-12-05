@@ -388,7 +388,7 @@ export default function Region({ region, track, project, update, snapshot, selec
             ))}
           </div>
         </div>
-        <button type="button" onClick={() => { const id = region.id; closeMenu(); onOpen(); setTimeout(() => window.dispatchEvent(new CustomEvent('slatewave:open-sculpt', { detail: id })), 50); }} className="w-full rounded border border-line px-2 py-1.5 text-left hover:border-teal">Edit sung notes (Note Sculpt)…</button>
+        <button type="button" onClick={() => { const id = region.id; closeMenu(); onOpen(); setTimeout(() => window.dispatchEvent(new CustomEvent('velstave:open-sculpt', { detail: id })), 50); }} className="w-full rounded border border-line px-2 py-1.5 text-left hover:border-teal">Edit sung notes (Note Sculpt)…</button>
         <label className="flex items-center justify-between gap-3">Pitch shift
           <input aria-label="Clip pitch shift" type="number" min="-12" max="12" step="1" value={region.pitch || 0} onChange={(e) => menuEdit({ pitch: Math.max(-12, Math.min(12, Math.round(Number(e.target.value) || 0))) })} className="w-16 rounded border border-line bg-ink p-1.5 text-text" />
         </label>

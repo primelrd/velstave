@@ -1,5 +1,5 @@
 // Audio device choices (output and microphone), remembered on this computer.
-const KEY = 'slatewave:devices';
+const KEY = 'velstave:devices';
 
 export function loadDevicePrefs() {
   try {

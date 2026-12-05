@@ -11,10 +11,10 @@ import path from 'node:path';
 import { openApp, delay, defaultExe } from './lib/desktop-harness.mjs';
 
 const exe = process.argv[2] || defaultExe;
-const work = mkdtempSync(path.join(tmpdir(), 'slatewave-window-'));
+const work = mkdtempSync(path.join(tmpdir(), 'velstave-window-'));
 const stateFile = path.join(work, 'profile', 'window-state.json');
-const launch = () => openApp({ exe, work, visible: true, extraArgs: ['--slatewave-test-window-state'] });
-const info = (app) => app.evaluate('window.slatewaveDesktop.testWindowInfo()');
+const launch = () => openApp({ exe, work, visible: true, extraArgs: ['--velstave-test-window-state'] });
+const info = (app) => app.evaluate('window.velstaveDesktop.testWindowInfo()');
 const result = {};
 try {
   // 1. a new user: maximised
@@ -27,9 +27,9 @@ try {
       assert.equal(i.maximized, true, 'a new user gets a maximised window');
       assert.ok(result.newUser.log.some((l) => l.includes('window-open:new:maximized')), 'logged as new');
       // the person picks a smaller window somewhere
-      await app.evaluate(`window.slatewaveDesktop.testWindow('unmaximize')`);
+      await app.evaluate(`window.velstaveDesktop.testWindow('unmaximize')`);
       await delay(500);
-      await app.evaluate(`window.slatewaveDesktop.testWindow({ bounds: { x: ${i.work.x + 120}, y: ${i.work.y + 80}, width: 1100, height: 720 } })`);
+      await app.evaluate(`window.velstaveDesktop.testWindow({ bounds: { x: ${i.work.x + 120}, y: ${i.work.y + 80}, width: 1100, height: 720 } })`);
       await delay(1200); // saved while running (debounced)
     } finally { await app.close(); }
   }
@@ -43,7 +43,7 @@ try {
       assert.equal(i.maximized, false, 'the chosen smaller window is kept');
       assert.ok(Math.abs(i.bounds.width - 1100) <= 16 && Math.abs(i.bounds.height - 720) <= 16, `size kept: ${JSON.stringify(i.bounds)}`);
       assert.ok(Math.abs(i.bounds.x - (i.work.x + 120)) <= 16 && Math.abs(i.bounds.y - (i.work.y + 80)) <= 16, `place kept: ${JSON.stringify(i.bounds)}`);
-      await app.evaluate(`window.slatewaveDesktop.testWindow('maximize')`);
+      await app.evaluate(`window.velstaveDesktop.testWindow('maximize')`);
       await delay(1200);
     } finally { await app.close(); }
   }

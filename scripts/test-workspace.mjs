@@ -106,18 +106,18 @@ try {
   // import a layout file: unknown fields and scripts are dropped
   await menu();
   await evaluate(`(() => {
-    const data = { format: 'slatewave-workspace', version: 1, name: 'Shared', layout: { sidebar: 'left', panels: { editor: { dock: 'side' }, mixer: { dock: '<script>alert(1)</script>' } }, sideDock: { side: 'right', width: 99999 }, onload: 'alert(2)' }, theme: { themeId: 'deep-ocean', colors: { accent: '#3fa9cc', panel: 'javascript:alert(3)' } } };
-    const dt = new DataTransfer(); dt.items.add(new File([JSON.stringify(data)], 'shared.slatewave-workspace.json', { type: 'application/json' }));
+    const data = { format: 'velstave-workspace', version: 1, name: 'Shared', layout: { sidebar: 'left', panels: { editor: { dock: 'side' }, mixer: { dock: '<script>alert(1)</script>' } }, sideDock: { side: 'right', width: 99999 }, onload: 'alert(2)' }, theme: { themeId: 'deep-ocean', colors: { accent: '#3fa9cc', panel: 'javascript:alert(3)' } } };
+    const dt = new DataTransfer(); dt.items.add(new File([JSON.stringify(data)], 'shared.velstave-workspace.json', { type: 'application/json' }));
     const input = [...document.querySelectorAll('[role="dialog"][aria-label="Workspace menu"] input[type="file"]')][0]; input.files = dt.files; input.dispatchEvent(new Event('change', { bubbles: true }));
   })()`);
   await until(`[...document.querySelectorAll('select[aria-label="Workspace layout"] option')].some(o => o.value === 'Shared')`, 30);
   const shared = await docks();
-  const stored = await evaluate(`JSON.parse(localStorage.getItem('slatewave:workspace'))`);
+  const stored = await evaluate(`JSON.parse(localStorage.getItem('velstave:workspace'))`);
   assert.equal(shared.sidebar, 'left', 'imported layout applied');
   assert.equal(stored.panels.mixer.dock, 'bottom', 'an invalid dock value fell back to the bottom');
   assert.ok(stored.sideDock.width <= 1400 && !('onload' in stored), 'sizes clamped, unknown fields dropped');
-  assert.equal(await evaluate(`localStorage.getItem('slatewave:theme')`), 'deep-ocean', 'theme came with it');
-  assert.ok(!JSON.stringify(await evaluate(`localStorage.getItem('slatewave:theme-custom')`)).includes('javascript'), 'a non-colour value was rejected');
+  assert.equal(await evaluate(`localStorage.getItem('velstave:theme')`), 'deep-ocean', 'theme came with it');
+  assert.ok(!JSON.stringify(await evaluate(`localStorage.getItem('velstave:theme-custom')`)).includes('javascript'), 'a non-colour value was rejected');
   result.import = { sidebar: shared.sidebar, mixerDock: stored.panels.mixer.dock, sideWidth: stored.sideDock.width };
 
   // reset to default

@@ -1,7 +1,6 @@
-// Keep filenames separate from song titles. Old file-map entries only store a path
-// and title; deriving their suffix from the path preserves legacy Recent entries.
-export const isProjectFileName = (name) => /\.(velstave|slatewave)$/i.test(name || '');
-export const stripProjectExtension = (name) => String(name || '').replace(/\.(velstave|slatewave)$/i, '');
+// Keep filenames separate from song titles, retaining the actual filename in Recent.
+export const isProjectFileName = (name) => /\.velstave$/i.test(name || '');
+export const stripProjectExtension = (name) => String(name || '').replace(/\.velstave$/i, '');
 export const newProjectFileName = (name) => `${stripProjectExtension(name || 'Untitled song').replace(/[\\/:*?"<>|]+/g, '_')}.velstave`;
 export const projectFileName = (info) => {
   if (!info) return '';

@@ -239,10 +239,10 @@ export function MicTest({ prefs }) {
 /** Audio engine health: the numbers that explain stutters, refreshed every second. */
 function AudioHealth() {
   const [copied, setCopied] = useState('');
-  const [d, setD] = useState(() => window.slatewaveDiagnostics?.() || {});
+  const [d, setD] = useState(() => window.velstaveDiagnostics?.() || {});
   const [latency, setLatency] = useState(audioLatencySetting);
   useEffect(() => {
-    const id = setInterval(() => setD(window.slatewaveDiagnostics?.() || {}), 1000);
+    const id = setInterval(() => setD(window.velstaveDiagnostics?.() || {}), 1000);
     return () => clearInterval(id);
   }, []);
   const a = d.audio;
@@ -295,9 +295,9 @@ function AudioHealth() {
 
 function PhantomLog() {
   const t = useT();
-  const [log, setLog] = useState(() => window.slatewaveDiagnostics?.().phantomLog || []);
+  const [log, setLog] = useState(() => window.velstaveDiagnostics?.().phantomLog || []);
   useEffect(() => {
-    const id = setInterval(() => setLog(window.slatewaveDiagnostics?.().phantomLog || []), 1000);
+    const id = setInterval(() => setLog(window.velstaveDiagnostics?.().phantomLog || []), 1000);
     return () => clearInterval(id);
   }, []);
   return (

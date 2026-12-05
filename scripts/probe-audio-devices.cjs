@@ -55,7 +55,7 @@ app.whenReady().then(async () => {
   session.defaultSession.setPermissionCheckHandler((_wc, permission) => allowed.has(permission));
   const win = new BrowserWindow({ show: false, webPreferences: { sandbox: true, contextIsolation: true } });
   // a local file page is a secure context, so the microphone API is available
-  const page = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'slatewave-probe-')), 'probe.html');
+  const page = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'velstave-probe-')), 'probe.html');
   fs.writeFileSync(page, '<title>probe</title>');
   await win.loadFile(page);
   try {

@@ -10,7 +10,7 @@ import { storage } from '../audio/storage.js';
 export default function StartWindow({ current, onClose, onNew, onOpenFile, onOpenSong, onForgetRecent, fileOf }) {
   const [recents, setRecents] = useState([]);
   const [songs, setSongs] = useState([]);
-  const loadRecents = () => window.slatewaveDesktop?.files?.recents().then(setRecents).catch(() => {});
+  const loadRecents = () => window.velstaveDesktop?.files?.recents().then(setRecents).catch(() => {});
   useEffect(() => {
     loadRecents();
     storage.listProjects().then((l) => setSongs(l.slice(0, 6))).catch(() => {});
@@ -36,7 +36,7 @@ export default function StartWindow({ current, onClose, onNew, onOpenFile, onOpe
         </div>
         <div className="grid grid-cols-2 gap-2 px-5 py-4">
           <button type="button" data-start-new="" onClick={() => onNew('clean')} className="flex flex-col items-start gap-1 rounded-lg bg-teal px-3 py-3 text-left text-ink transition hover:bg-teal-strong active:scale-[0.98] motion-reduce:transition-none"><FilePlus2 size={18} /><span className="text-sm font-semibold">New Empty Project</span><span className="text-[11px] opacity-80">No tracks: add what you need</span></button>
-          <button type="button" data-start-open="" onClick={() => onOpenFile()} className="flex flex-col items-start gap-1 rounded-lg border border-line px-3 py-3 text-left text-text transition hover:border-teal active:scale-[0.98] motion-reduce:transition-none"><FileUp size={18} /><span className="text-sm font-semibold">Open Existing Project…</span><span className="text-[11px] text-mute">A .velstave or legacy .slatewave file</span></button>
+          <button type="button" data-start-open="" onClick={() => onOpenFile()} className="flex flex-col items-start gap-1 rounded-lg border border-line px-3 py-3 text-left text-text transition hover:border-teal active:scale-[0.98] motion-reduce:transition-none"><FileUp size={18} /><span className="text-sm font-semibold">Open Existing Project…</span><span className="text-[11px] text-mute">A saved project file</span></button>
         </div>
         <div className="max-h-[40vh] overflow-auto border-t border-line px-5 py-3">
           <h3 className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-dim">Recent projects</h3>
@@ -58,7 +58,7 @@ export default function StartWindow({ current, onClose, onNew, onOpenFile, onOpe
                 </button>
               </li>
             ))}
-            {!recents.length && !listedSongs.length && <li className="text-xs text-mute">No projects yet. Start a new one, or open a .velstave or legacy .slatewave file.</li>}
+            {!recents.length && !listedSongs.length && <li className="text-xs text-mute">No projects yet. Start a new one, or open a saved project file.</li>}
           </ul>
         </div>
       </div>

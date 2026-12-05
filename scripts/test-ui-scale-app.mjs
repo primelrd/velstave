@@ -58,7 +58,7 @@ const rulerAccuracy = () => evaluate(`(async () => {
   ruler.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: x, clientY: r.top + r.height / 2, button: 0 }));
   window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, clientX: x, clientY: r.top + r.height / 2, button: 0 }));
   await new Promise((res) => setTimeout(res, 200));
-  return { beat: window.slatewaveDiagnostics().position };
+  return { beat: window.velstaveDiagnostics().position };
 })()`);
 const result = {};
 try {
@@ -78,7 +78,7 @@ try {
     await evaluate(`[...document.querySelectorAll('[aria-label="Interface size"] [role="radio"]')].find(b => b.textContent === '${Math.round(s * 100)}%').click()`);
     await until(`document.documentElement.dataset.uiScale === '${s}'`, 20);
     await delay(400);
-    const zoom = await evaluate(`window.slatewaveDesktop?.uiScale?.() ?? null`);
+    const zoom = await evaluate(`window.velstaveDesktop?.uiScale?.() ?? null`);
     // the dialog itself must fit
     const dialog = await evaluate(`(() => { const r = document.querySelector('[role="dialog"]').getBoundingClientRect(); return r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1 && r.left >= -1 && r.top >= -1; })()`);
     await closeSettings();
@@ -102,11 +102,11 @@ try {
   await until(`document.querySelector('button[aria-label="Play"]')`, 60);
   await delay(500);
   const last = usable.at(-1);
-  assert.ok(Math.abs((await evaluate(`window.slatewaveDesktop.uiScale()`)) - last) < 0.01, 'size kept after restart');
+  assert.ok(Math.abs((await evaluate(`window.velstaveDesktop.uiScale()`)) - last) < 0.01, 'size kept after restart');
   await openSettings();
   await evaluate(`[...document.querySelectorAll('[role="dialog"] button')].find(b => b.textContent.trim() === 'Reset UI scale').click()`);
   await until(`document.documentElement.dataset.uiScale === '1'`, 20);
-  assert.ok(Math.abs((await evaluate(`window.slatewaveDesktop.uiScale()`)) - 1) < 0.01, 'reset to 100%');
+  assert.ok(Math.abs((await evaluate(`window.velstaveDesktop.uiScale()`)) - 1) < 0.01, 'reset to 100%');
   assert.deepEqual(errors, [], 'no renderer errors');
   console.log(JSON.stringify({ status: 'pass', window: `${W}x${H}`, ...result }, null, 1));
 } finally {

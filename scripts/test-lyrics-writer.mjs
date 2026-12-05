@@ -51,7 +51,7 @@ try {
   // click a time: the playhead jumps there
   await evaluate(`document.querySelectorAll('[data-line-time]')[1].click()`);
   await delay(300);
-  const pos = await evaluate(`window.slatewaveDiagnostics().position`);
+  const pos = await evaluate(`window.velstaveDiagnostics().position`);
   const bpm = await evaluate(`Number(document.querySelector('input[aria-label="Tempo"], input[title*="BPM"]')?.value) || null`);
   result.seekBeat = pos;
   assert.ok(pos > 0, `seek moved the playhead (${pos} beats)`);

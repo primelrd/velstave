@@ -56,9 +56,9 @@ try {
   result.gif = 'play, pause, still, play';
   await evaluate(`document.querySelector('[aria-label="Song artwork"] button[aria-label="Close"]').click()`);
   // 4. minimized: the GIF stops decoding; restored: it moves again
-  await evaluate(`window.slatewaveDesktop.testWindow('minimize')`);
+  await evaluate(`window.velstaveDesktop.testWindow('minimize')`);
   await until(`${player('[data-artwork="frozen"]')}`, 30);
-  await evaluate(`window.slatewaveDesktop.testWindow('restore')`);
+  await evaluate(`window.velstaveDesktop.testWindow('restore')`);
   await until(`${player('[data-artwork="moving"]')}`, 30);
   result.minimizedFreezes = true;
 
@@ -76,11 +76,11 @@ try {
   await evaluate(`document.querySelector('[aria-label="Music player"] button[aria-label="Play song"]').click()`);
   await until(`${player('[data-player-line][data-current]')}?.textContent.includes('second line')`, 80);
   await evaluate(`${player('button[aria-label="Artwork"]')}.click()`);
-  const p1 = await evaluate(`window.slatewaveDiagnostics().beat`);
+  const p1 = await evaluate(`window.velstaveDiagnostics().beat`);
   await delay(800);
   await evaluate(`${player('button[aria-label="Lyrics"]')}.click()`);
   await delay(400);
-  const d = await evaluate(`window.slatewaveDiagnostics()`);
+  const d = await evaluate(`window.velstaveDiagnostics()`);
   assert.ok(d.playing && d.beat > p1, `playback carried on through the mode switch (${p1} -> ${d.beat})`);
   await until(`${player('[data-player-line][data-current]')}?.textContent.includes('third line')`, 80);
   await evaluate(`document.querySelector('[aria-label="Music player"] button[aria-label="Pause song"]').click()`);
@@ -88,7 +88,7 @@ try {
   // click a line: the song jumps to it
   await evaluate(`[...document.querySelectorAll('[data-player-line]')].find(b => b.textContent.includes('first line')).click()`);
   await delay(300);
-  const sec = await evaluate(`(() => { const d = window.slatewaveDiagnostics(); return d.position; })()`);
+  const sec = await evaluate(`(() => { const d = window.velstaveDiagnostics(); return d.position; })()`);
   assert.ok(sec > 0 && sec < 2, `jumped to the first line (${sec} beats)`);
   await evaluate(`${player('input[aria-label="Show lyric times"]')}.click()`);
   assert.ok((await evaluate(`${player('[data-player-lyrics]')}.textContent`)).includes('0:00.50'));

@@ -8,7 +8,7 @@
 //     clock: the audio clock minus output latency; 1.3.2 ran ahead by it), goes
 //     dark in the pause after it, follows forward and backward seeks, pause and
 //     resume, and a tempo change (1.3.2: lines stayed at the old times).
-//   node scripts/test-lyrics-sync-app.mjs [exe]   (the bundled speech model; SLATEWAVE_MODELS may point at another copy)
+//   node scripts/test-lyrics-sync-app.mjs [exe]   (the bundled speech model; VELSTAVE_MODELS may point at another copy)
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -17,10 +17,10 @@ import { fileURLToPath } from 'node:url';
 import { openApp, delay, defaultExe } from './lib/desktop-harness.mjs';
 import { speechReference, withMusicBed, timingErrors } from './lib/lyric-reference.mjs';
 
-const models = process.env.SLATEWAVE_MODELS;
+const models = process.env.VELSTAVE_MODELS;
 const modelsOrBundled = models || null;
 const here = path.dirname(fileURLToPath(import.meta.url));
-const work = mkdtempSync(path.join(tmpdir(), 'slatewave-lyricsync-'));
+const work = mkdtempSync(path.join(tmpdir(), 'velstave-lyricsync-'));
 const ref = speechReference(work, 'heldout', { voice: 'Microsoft Zira Desktop', rate: -1, textFile: path.join(here, 'fixtures', 'lyric-reference-heldout.txt') });
 const mixed = withMusicBed(ref.wav, path.join(work, 'heldout-mix.wav'));
 const result = {};
@@ -44,7 +44,7 @@ async function generate(app, wav, name) {
   await until(`document.querySelector('[data-generate-result]')`, 3000);
 }
 // the project as saved (the autosave runs a moment after each change)
-const saved = (app) => app.evaluate(`(async () => { await new Promise(r => setTimeout(r, 3500)); const db = await new Promise((res, rej) => { const r = indexedDB.open('slatewave-studio'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); const p = await new Promise((res) => { const r = db.transaction('projects').objectStore('projects').get(localStorage.getItem('slatewave:last-project')); r.onsuccess = () => res(r.result); }); db.close(); return p?.data; })()`);
+const saved = (app) => app.evaluate(`(async () => { await new Promise(r => setTimeout(r, 3500)); const db = await new Promise((res, rej) => { const r = indexedDB.open('velstave-studio'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); const p = await new Promise((res) => { const r = db.transaction('projects').objectStore('projects').get(localStorage.getItem('velstave:last-project')); r.onsuccess = () => res(r.result); }); db.close(); return p?.data; })()`);
 const measure = (project, name, words) => {
   const region = project.tracks.flatMap((t) => t.regions).find((r) => r.name === name);
   const lines = project.lyrics.sections.find((s) => s.name === `Transcribed: ${name}`).lines;
@@ -90,8 +90,8 @@ try {
       const ids = lines.map((l) => l.id);
       const spb = () => 60 / project.bpm;
       // in the page: wait (frame by frame) for a line to light, and say where the heard clock is then
-      const waitLit = (id, ms = 15000) => evaluate(`new Promise((res) => { const t0 = performance.now(); const f = () => { const el = document.querySelector('[aria-label="Music player"] [data-player-line="${id}"]'); if (el && el.hasAttribute('data-current')) { const d = window.slatewaveDiagnostics(); return res({ heard: d.heardBeat, beat: d.beat, behind: d.audio.heardBehindMs }); } if (performance.now() - t0 > ${'${ms}'}) return res(null); requestAnimationFrame(f); }; f(); })`.replace('${ms}', String(ms)));
-      const waitDark = (id, ms = 15000) => evaluate(`new Promise((res) => { const t0 = performance.now(); const f = () => { const el = document.querySelector('[aria-label="Music player"] [data-player-line="${id}"]'); if (el && !el.hasAttribute('data-current')) { const d = window.slatewaveDiagnostics(); return res({ heard: d.heardBeat }); } if (performance.now() - t0 > ${'${ms}'}) return res(null); requestAnimationFrame(f); }; f(); })`.replace('${ms}', String(ms)));
+      const waitLit = (id, ms = 15000) => evaluate(`new Promise((res) => { const t0 = performance.now(); const f = () => { const el = document.querySelector('[aria-label="Music player"] [data-player-line="${id}"]'); if (el && el.hasAttribute('data-current')) { const d = window.velstaveDiagnostics(); return res({ heard: d.heardBeat, beat: d.beat, behind: d.audio.heardBehindMs }); } if (performance.now() - t0 > ${'${ms}'}) return res(null); requestAnimationFrame(f); }; f(); })`.replace('${ms}', String(ms)));
+      const waitDark = (id, ms = 15000) => evaluate(`new Promise((res) => { const t0 = performance.now(); const f = () => { const el = document.querySelector('[aria-label="Music player"] [data-player-line="${id}"]'); if (el && !el.hasAttribute('data-current')) { const d = window.velstaveDiagnostics(); return res({ heard: d.heardBeat }); } if (performance.now() - t0 > ${'${ms}'}) return res(null); requestAnimationFrame(f); }; f(); })`.replace('${ms}', String(ms)));
       const clickLine = (id) => evaluate(`document.querySelector('[aria-label="Music player"] [data-player-line="${id}"]').click()`);
       const play = () => evaluate(`document.querySelector('button[aria-label="Play"]')?.click()`);
       const pause = () => evaluate(`(document.querySelector('button[aria-label="Pause"]') || document.querySelector('button[aria-label="Stop"]'))?.click()`);

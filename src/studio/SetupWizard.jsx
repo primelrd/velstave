@@ -11,9 +11,9 @@ import { LANGUAGES, useT, isRtl } from './i18n.jsx';
 import { THEMES } from './themes.js';
 import { PRESETS, DEFAULT_LAYOUT_NAME } from './workspace.js';
 import DevicePicker from './DevicePicker.jsx';
-import Logo from '../site/Logo.jsx';
+import Logo from './Logo.jsx';
 
-export const WIZARD_KEY = 'slatewave:setup-done';
+export const WIZARD_KEY = 'velstave:setup-done';
 const WIZARD_THEMES = THEMES.filter((t) => t.curated);
 // 1.3.8: no 'how to start' step; the studio opens with its project chooser afterwards
 const STEPS = 7;

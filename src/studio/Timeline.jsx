@@ -244,8 +244,8 @@ export default function Timeline({
       resumeFollow();
       if (scroller.current) scroller.current.scrollLeft = 0;
     };
-    window.addEventListener('slatewave:rewind', toStart);
-    return () => window.removeEventListener('slatewave:rewind', toStart);
+    window.addEventListener('velstave:rewind', toStart);
+    return () => window.removeEventListener('velstave:rewind', toStart);
   }, []);
 
   // Shift + mouse wheel sideways scrolling lives in the HScrollbar below.

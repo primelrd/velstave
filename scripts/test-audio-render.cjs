@@ -21,7 +21,7 @@ app.whenReady().then(async () => {
     win.webContents.on('console-message', (e, level, message) => message.startsWith('audio test:') && console.error(message));
     win.webContents.on('render-process-gone', (e, d) => console.error('renderer gone', JSON.stringify(d)));
     await win.loadURL('http://127.0.0.1:5191');
-    const result = await win.webContents.executeJavaScript(`import('/scripts/audio-render-cases.js').then(m => m.runAudioTests(${JSON.stringify(process.env.SLATEWAVE_ONLY || null)}))`);
+    const result = await win.webContents.executeJavaScript(`import('/scripts/audio-render-cases.js').then(m => m.runAudioTests(${JSON.stringify(process.env.VELSTAVE_ONLY || null)}))`);
     fs.mkdirSync(path.dirname(resultsPath), { recursive: true });
     fs.writeFileSync(resultsPath, JSON.stringify(result, null, 2));
     console.log(JSON.stringify(result, null, 2));

@@ -5,8 +5,8 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
 
-const { PROJECT_EXT, LEGACY_PROJECT_EXT, isProjectPath, stripProjectExtension, projectInfo } = require('./project-paths.cjs');
-const PROJECT_MAGIC = Buffer.from('SLATEWAVE-PROJECT\n'); // the start of every project file (src/studio/projectFile.js)
+const { PROJECT_EXT, isProjectPath, stripProjectExtension, projectInfo } = require('./project-paths.cjs');
+const PROJECT_MAGIC = Buffer.from('VELSTAVE-PROJECT\n'); // the start of every project file (src/studio/projectFile.js)
 const MAX_PROJECT_BYTES = 1536 * 1024 * 1024; // 1.5 GB
 const MAX_RECENTS = 12;
 
@@ -99,12 +99,12 @@ function createFileService({ userDataDir, dialog, testDialogDir = null, trashIte
       projects.sort((a, b) => b.t - a.t);
       return projects[0] ? path.join(testDialogDir, projects[0].n) : null;
     }
-    const result = await dialog.showOpenDialog(win, { filters: [{ name: 'Velstave projects (including legacy)', extensions: ['velstave', 'slatewave'] }], properties: ['openFile'] });
+    const result = await dialog.showOpenDialog(win, { filters: [{ name: 'Velstave projects', extensions: ['velstave'] }], properties: ['openFile'] });
     return result.canceled || !result.filePaths[0] ? null : result.filePaths[0];
   }
 
   async function readProject(file) {
-    if (!isProjectPath(file)) throw new Error('Choose a Velstave project (.velstave or legacy .slatewave).');
+    if (!isProjectPath(file)) throw new Error('Choose a Velstave project (.velstave).');
     const stat = await fs.stat(file);
     if (!stat.isFile()) throw new Error('That is not a file.');
     if (stat.size > MAX_PROJECT_BYTES) throw new Error('That project file is too large to open.');
@@ -133,13 +133,6 @@ function createFileService({ userDataDir, dialog, testDialogDir = null, trashIte
       }
       const data = toBuffer(bytes);
       if (data.length > MAX_PROJECT_BYTES) throw new Error('The project is too large to save as one file.');
-      if (path.extname(file).toLowerCase() === LEGACY_PROJECT_EXT) {
-        const destination = await chooseSavePath('project', projectInfo(file).name, win, file);
-        if (!destination) return null;
-        await atomicWrite(destination, data);
-        await remember(destination);
-        return { ...projectInfo(destination), bytes: data.length };
-      }
       await atomicWrite(file, data);
       await remember(file);
       return { ...projectInfo(file), bytes: data.length };
@@ -151,7 +144,7 @@ function createFileService({ userDataDir, dialog, testDialogDir = null, trashIte
     /** A project named by Windows (double-click, Open With) or dropped on the studio. */
     async openPath(file) {
       if (typeof file !== 'string' || !file) throw new Error('No file was given.');
-      if (!isProjectPath(file)) throw new Error(`${path.basename(file)} is not a Velstave project (.velstave or legacy .slatewave).`);
+      if (!isProjectPath(file)) throw new Error(`${path.basename(file)} is not a Velstave project (.velstave).`);
       const stat = await fs.stat(file).catch(() => null);
       if (!stat?.isFile()) throw new Error(`${path.basename(file)} could not be found. It may have been moved or deleted.`);
       return readProject(file);

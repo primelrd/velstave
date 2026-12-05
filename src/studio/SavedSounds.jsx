@@ -1,11 +1,11 @@
 // Your own sampler instruments and drum kits, kept on this computer and
 // usable in any song. The audio they use stays in Velstave's local sound
 // store, so a saved kit opens anywhere on this computer (and travels inside
-// any .slatewave file that uses it).
+// any .velstave file that uses it).
 import { useState } from 'react';
 import { Save, FolderOpen, Trash2 } from 'lucide-react';
 
-const KEY = 'slatewave:my-sounds';
+const KEY = 'velstave:my-sounds';
 const readAll = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { return {}; } };
 const writeAll = (all) => localStorage.setItem(KEY, JSON.stringify(all));
 

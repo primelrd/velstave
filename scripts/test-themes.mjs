@@ -48,14 +48,14 @@ try {
 
   // import a theme file with junk: only real colours for known areas are kept
   await evaluate(`(() => {
-    const data = { format: 'slatewave-theme', version: 1, name: 'Shared Rose', themeId: 'dusky-rose', colors: { accent: '#C9849A', panel: 'url(javascript:alert(1))', notASlot: '#000000', player: '#2a1d22' } };
-    const dt = new DataTransfer(); dt.items.add(new File([JSON.stringify(data)], 'rose.slatewave-theme.json', { type: 'application/json' }));
+    const data = { format: 'velstave-theme', version: 1, name: 'Shared Rose', themeId: 'dusky-rose', colors: { accent: '#C9849A', panel: 'url(javascript:alert(1))', notASlot: '#000000', player: '#2a1d22' } };
+    const dt = new DataTransfer(); dt.items.add(new File([JSON.stringify(data)], 'rose.velstave-theme.json', { type: 'application/json' }));
     const input = document.querySelector('[data-theme-editor] input[type="file"]'); input.files = dt.files; input.dispatchEvent(new Event('change', { bubbles: true }));
   })()`);
   await until(`[...document.querySelectorAll('ul[aria-label="Your themes"] button')].some(b => b.textContent === 'Shared Rose')`, 20);
-  const imported = await evaluate(`JSON.parse(localStorage.getItem('slatewave:theme-custom'))`);
+  const imported = await evaluate(`JSON.parse(localStorage.getItem('velstave:theme-custom'))`);
   assert.deepEqual(imported, { accent: '#c9849a', player: '#2a1d22' }, `junk dropped: ${JSON.stringify(imported)}`);
-  assert.equal(await evaluate(`localStorage.getItem('slatewave:theme')`), 'dusky-rose');
+  assert.equal(await evaluate(`localStorage.getItem('velstave:theme')`), 'dusky-rose');
   result.import = imported;
 
   // back to the saved one, survives a restart
@@ -68,7 +68,7 @@ try {
   await openSettings();
   await evaluate(`[...document.querySelectorAll('[data-theme-editor] button')].find(b => b.textContent.includes('Use the theme')).click()`);
   await delay(200);
-  assert.equal(await evaluate(`localStorage.getItem('slatewave:theme-custom')`), '{}', 'reset to the theme’s colours');
+  assert.equal(await evaluate(`localStorage.getItem('velstave:theme-custom')`), '{}', 'reset to the theme’s colours');
   assert.deepEqual(errors, [], 'no renderer errors');
   console.log(JSON.stringify({ status: 'pass', ...result }, null, 2));
 } finally {

@@ -4,7 +4,7 @@ const path = require('node:path');
 function resolveAppPath(root, address) {
   try {
     const url = new URL(address);
-    if (url.protocol !== 'app:' || url.hostname !== 'slatewave') return null;
+    if (url.protocol !== 'app:' || url.hostname !== 'velstave') return null;
     let relative = decodeURIComponent(url.pathname);
     if (relative.includes('\0') || relative.includes('\\')) return null;
     if (relative === '/' || !path.extname(relative)) relative = '/index.html';
@@ -22,7 +22,7 @@ function resolveAppPath(root, address) {
 function resolveLamePath(root, address) {
   try {
     const url = new URL(address);
-    if (url.protocol !== 'app:' || url.hostname !== 'slatewave') return null;
+    if (url.protocol !== 'app:' || url.hostname !== 'velstave') return null;
     const pathname = decodeURIComponent(url.pathname);
     const prefix = '/vendor/lamejs/';
     if (!pathname.startsWith(prefix) || pathname.includes('\\') || pathname.includes('\0')) return null;

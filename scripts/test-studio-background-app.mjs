@@ -15,7 +15,7 @@ import { openApp, delay, defaultExe } from './lib/desktop-harness.mjs';
 import { gif } from './test-artwork.mjs';
 
 const exe = process.argv[2] || defaultExe;
-const work = mkdtempSync(path.join(tmpdir(), 'slatewave-bg-'));
+const work = mkdtempSync(path.join(tmpdir(), 'velstave-bg-'));
 const result = {};
 const openSettings = async (app) => { await app.evaluate(`document.querySelector('button[title="Settings"]').click()`); await app.until(`document.querySelector('[data-background-settings]')`, 30); };
 const closeSettings = (app) => app.evaluate(`document.querySelector('[role="dialog"] button[aria-label="Close"]')?.click()`);
@@ -91,7 +91,7 @@ try {
       await closeSettings(app);
       await evaluate(`document.querySelector('button[aria-label="Play"]').click()`);
       await delay(5000);
-      result.playingOverGif = await evaluate(`(() => { const d = window.slatewaveDiagnostics(); return { lateWindows: d.scheduler.lateWindows, worstGapMs: Math.round(d.scheduler.worstGapMs), masterDb: d.masterDb }; })()`);
+      result.playingOverGif = await evaluate(`(() => { const d = window.velstaveDiagnostics(); return { lateWindows: d.scheduler.lateWindows, worstGapMs: Math.round(d.scheduler.worstGapMs), masterDb: d.masterDb }; })()`);
       await evaluate(`(document.querySelector('button[aria-label="Pause"]') || document.querySelector('button[aria-label="Stop"]'))?.click()`);
       assert.equal(result.playingOverGif.lateWindows, 0);
       await openSettings(app);

@@ -17,10 +17,7 @@ Everything you make or bring in stays on your computer, unless you copy it somew
 | Exports (WAV, MP3) | Wherever you save them |
 | Recent projects list, window position | Velstave's data folder |
 
-Velstave's data folder on Windows is:
-
-- `%APPDATA%\Velstave` for a new installation;
-- `%APPDATA%\Slatewave Studio` if you used a build released under the earlier name. Velstave keeps using that folder, so nothing is lost; see [docs/MIGRATION.md](docs/MIGRATION.md).
+Velstave's data folder on Windows is `%APPDATA%\Velstave`.
 
 To open it, type the path into File Explorer's address bar.
 
