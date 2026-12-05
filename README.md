@@ -41,7 +41,7 @@ Draw chords and melodies in the piano roll or play with your computer keyboard o
 <details>
 <summary><strong>Explore the instrument controls</strong></summary>
 
-![Velstave's built-in instrument controls](docs/showcase/07-instruments.webp)
+![Velstave's built-in instrument controls](docs/showcase/07-instruments-animated.webp)
 
 </details>
 
@@ -49,19 +49,19 @@ Draw chords and melodies in the piano roll or play with your computer keyboard o
 
 Write verses and choruses in Lyrics Writer, time lines with tap-to-sync, and place lyric headers on tracks. The bundled English speech model can transcribe a vocal recording locally or help time your own words.
 
-![Original lyrics organised into sections beside a Velstave arrangement](docs/showcase/04-lyrics-writer.webp)
+![Original lyrics organised into sections beside a Velstave arrangement](docs/showcase/04-lyrics-writer-animated.webp)
 
 ### Shape your sound
 
 Build an effects chain with more than 40 built-in effects: EQ, compression, reverb, delay, modulation, saturation and vocal tools, with individual editors and factory presets. Write custom JavaScript effects or load supported local plugin modules, Web Audio Modules and WebAssembly plugins. [Plugin guide](docs/PLUGINS.md).
 
-![Velstave effects workflow with the real plugin rack and editor](docs/showcase/05-effects.webp)
+![Velstave effects workflow with the real plugin rack and editor](docs/showcase/05-effects-animated.webp)
 
 ### Bring the mix together
 
 Balance tracks in the mixer, use the mastering chain, and inspect loudness and stereo information before exporting. Your music belongs to you; the software licence does not apply to the songs you make.
 
-![Velstave mixer with the showcase session's tracks and master channel](docs/showcase/06-mixer.webp)
+![Velstave mixer with the showcase session's tracks and master channel](docs/showcase/06-mixer-animated.webp)
 
 ### Make the studio feel like yours
 
@@ -69,12 +69,12 @@ Choose a theme, customise colours, resize the interface from 100% to 200%, and r
 
 ![A second Velstave theme with a distinct original showcase session](docs/showcase/08-themes.webp)
 
-![A custom animated background running behind the actual Velstave interface](docs/showcase/11-animated-background.gif)
+![A custom animated background running behind the actual Velstave interface](docs/showcase/11-animated-background-live.gif)
 
 <details>
 <summary><strong>See the background and blur controls</strong></summary>
 
-![Velstave appearance settings showing the custom background controls](docs/showcase/09-background-settings.webp)
+![Velstave appearance settings showing the custom background controls](docs/showcase/09-background-settings-animated.webp)
 
 </details>
 
@@ -82,7 +82,7 @@ Choose a theme, customise colours, resize the interface from 100% to 200%, and r
 
 Choose **Beginner Studio**, **Mixing & Mastering** or **Recording & Vocals**, then rearrange the panels to suit your workflow. These setups configure the workspace; they do not add a pre-made song.
 
-![Velstave startup workspace choices](docs/showcase/12-workspaces.webp)
+![Velstave startup workspace choices](docs/showcase/12-workspaces-animated.webp)
 
 ![A different real Velstave workspace arranged for recording](docs/showcase/13-voice-workspace.webp)
 

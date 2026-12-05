@@ -32,7 +32,7 @@ Velstave is a free, open-source desktop music-production application for Windows
 | **Bottom panel** | **Editor** (piano roll, drum sequencer, sampler), **Mixer**, **Effects** (the track's effect chain) and **Keyboard** |
 | **Right sidebar** | **Discover** (sounds), **Plugins** (the plugin library), **Projects**, **Master** (mastering) and **Analyze** (loudness, spectrum, stereo), plus a small song player |
 
-![Workspace setup choices](../showcase/12-workspaces.webp)
+![Workspace setup choices](../showcase/12-workspaces-animated.webp)
 
 ## Recording and playback
 
@@ -57,7 +57,7 @@ Velstave is a free, open-source desktop music-production application for Windows
   - your own custom effects written in JavaScript (Plugin Manager);
   - a bridge that sends and returns audio and MIDI through your audio and MIDI devices.
 
-![Effects and the explanation panel](../showcase/05-effects.webp)
+![Effects and the explanation panel](../showcase/05-effects-animated.webp)
 
 ## Creating, opening and saving projects
 
@@ -135,11 +135,11 @@ You can choose a tail length so reverbs ring out. Export works offline.
 - **Background:** your own picture or GIF behind the studio.
 - **Hardware:** audio output and input devices, mic timing calibration, and a MIDI monitor (Settings → Hardware tests).
 
-![Settings](../showcase/09-background-settings.webp)
+![Settings](../showcase/09-background-settings-animated.webp)
 
 ## Other screenshots
 
-See the [piano roll](../showcase/03-piano-roll.webp), [drum sequencer](../showcase/02-beat-sequencer.webp) and [mixer](../showcase/06-mixer.webp) in the showcase.
+See the [piano roll](../showcase/03-piano-roll.webp), [drum sequencer](../showcase/02-beat-sequencer.webp) and [mixer](../showcase/06-mixer-animated.webp) in the showcase.
 
 ## Version and build
 
